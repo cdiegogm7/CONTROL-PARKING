@@ -2096,6 +2096,9 @@ function startFirebasePolling() {
                 <button onclick="openVehicleModal('${v.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" title="Editar datos o placa">
                   <i data-lucide="pencil" class="w-4 h-4"></i>
                 </button>
+                <button onclick="deleteDirectoryVehicle('${v.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="Eliminar registro (Admin)">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
               </div>
             </td>
           </tr>
@@ -2129,6 +2132,24 @@ function startFirebasePolling() {
       modal.classList.add('flex');
     }
 
+      async function deleteDirectoryVehicle(vehicleId) {
+      const veh = state.vehicles.find(v => v.id === vehicleId);
+      if (!veh) return;
+
+      const pin = prompt(`🔒 Acceso Administrador\nIngresa la clave para eliminar a ${veh.owner} (${veh.plate || 'SIN PLACA'}) del directorio:`);
+      if (pin === null) return;
+      if (pin.trim() !== ADMIN_PIN) {
+        showToast('Clave de administrador incorrecta.', 'error');
+        return;
+      }
+
+      state.vehicles = state.vehicles.filter(v => v.id !== vehicleId);
+      await saveDirectoryToFirebase();
+      renderAll();
+      showToast(`Registro de ${veh.owner} eliminado del directorio.`, 'success');
+    }
+
+    
     function closeVehicleModal() {
       const modal = document.getElementById('vehicle-modal');
       modal.classList.add('hidden');
