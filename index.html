@@ -918,6 +918,15 @@
     const STORAGE_KEY_VEHICLES = 'cc_parking_vehicles_v1';
     const STORAGE_KEY_ACTIVITY = 'cc_parking_activity_v1';
     const STORAGE_KEY_FIREBASE = 'cc_parking_firebase_url_v1';
+    const DEFAULT_FIREBASE_URL = 'https://controlparking-cc-default-rtdb.firebaseio.com';
+    let isSavingRecord = false;
+    const pendingLocalRecords = new Map();
+
+    function normalizeFirebaseUrl(rawUrl) {
+      const clean = (rawUrl || '').trim();
+      if (!clean) return '';
+      return clean.endsWith('/') ? clean.slice(0, -1) : clean;
+    }
 
     let state = {
       vehicles: [],
@@ -937,6 +946,9 @@
       setupAutocomplete();
       setupForms();
       renderAll();
+      if (state.firebaseUrl) {
+        startFirebasePolling();
+      }
       lucide.createIcons();
     });
 
@@ -977,15 +989,21 @@
           state.pmIntents = [];
         }
       }
-      }
 
-      // Cargar configuración Firebase si existe
-      const savedFb = localStorage.getItem(STORAGE_KEY_FIREBASE);
-      if (savedFb) {
-        state.firebaseUrl = savedFb;
-        document.getElementById('firebase-url-input').value = savedFb;
-        startFirebasePolling();
-      }
+    // Cargar configuración Firebase y dejar lista la URL por defecto al cargar
+    const savedFb = localStorage.getItem(STORAGE_KEY_FIREBASE);
+    const activeFbUrl = normalizeFirebaseUrl(savedFb || DEFAULT_FIREBASE_URL);
+    state.firebaseUrl = activeFbUrl;
+
+    const fbInput = document.getElementById('firebase-url-input');
+    if (fbInput) {
+      fbInput.value = activeFbUrl;
+    }
+
+    if (activeFbUrl) {
+      localStorage.setItem(STORAGE_KEY_FIREBASE, activeFbUrl);
+    }
+  }
     
     function saveVehiclesLocal() {
       localStorage.setItem(STORAGE_KEY_VEHICLES, JSON.stringify(state.vehicles));
