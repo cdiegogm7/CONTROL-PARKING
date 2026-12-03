@@ -1007,7 +1007,7 @@
     
     function saveVehiclesLocal() {
       localStorage.setItem(STORAGE_KEY_VEHICLES, JSON.stringify(state.vehicles));
-      pushToFirebase();
+      saveDirectoryToFirebase();
     }
 
     function saveActivityLocal() {
@@ -1112,6 +1112,63 @@ async function deleteSingleRecordFromFirebase(listName, recordId) {
     updateSyncUI(false, 'Error Red');
   }
 }
+  async function saveDirectoryToFirebase() {
+  localStorage.setItem(STORAGE_KEY_VEHICLES, JSON.stringify(state.vehicles));
+  const baseUrl = normalizeFirebaseUrl(state.firebaseUrl);
+  if (!baseUrl) return;
+
+  try {
+    const dirMap = {};
+    state.vehicles.forEach(v => {
+      if (v && v.id) dirMap[v.id] = v;
+    });
+
+    const res = await fetch(`${baseUrl}/cc_parking_directory.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dirMap)
+    });
+    if (!res.ok) throw new Error('HTTP error');
+  } catch (err) {
+    console.error('Error guardando directorio en Firebase:', err);
+  }
+}
+
+async function pullDirectoryFromFirebase() {
+  const baseUrl = normalizeFirebaseUrl(state.firebaseUrl);
+  if (!baseUrl) return;
+
+  try {
+    const res = await fetch(`${baseUrl}/cc_parking_directory.json`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data && typeof data === 'object') {
+      const remoteList = Array.isArray(data) ? data : Object.values(data);
+      const cleanRemote = remoteList.filter(v => v && v.id && v.owner);
+
+      if (cleanRemote.length > 0) {
+        const mapById = new Map();
+        cleanRemote.forEach(v => mapById.set(v.id, v));
+        state.vehicles.forEach(v => {
+          if (v && v.id && !mapById.has(v.id)) {
+            mapById.set(v.id, v);
+          }
+        });
+
+        state.vehicles = Array.from(mapById.values());
+        localStorage.setItem(STORAGE_KEY_VEHICLES, JSON.stringify(state.vehicles));
+        renderDirectory();
+        const dirBadge = document.getElementById('dir-count-badge');
+        if (dirBadge) dirBadge.textContent = state.vehicles.length;
+      }
+    } else if (state.vehicles.length > 0) {
+      await saveDirectoryToFirebase();
+    }
+  } catch (err) {
+    console.error('Error descargando directorio desde Firebase:', err);
+  }
+}
 
 async function pushToFirebase() {
   persistLocalActivityOnly();
@@ -1143,6 +1200,8 @@ async function pushToFirebase() {
 
 async function pullFromFirebase(notify = false) {
   if (!state.firebaseUrl) return;
+
+  await pullDirectoryFromFirebase();
 
   try {
     const todayKey = getTodayDateKey();
@@ -1464,7 +1523,7 @@ function startFirebasePolling() {
 
 
       // Formulario Modal Agregar/Editar Vehículo
-      document.getElementById('vehicle-form').addEventListener('submit', (e) => {
+      document.getElementById('vehicle-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('vf-id').value;
         const owner = document.getElementById('vf-owner').value.trim();
@@ -1499,7 +1558,7 @@ function startFirebasePolling() {
           showToast(`Vehículo de ${owner} agregado al directorio.`, 'success');
         }
 
-        saveVehiclesLocal();
+        await saveVehiclesLocal();
         closeVehicleModal();
         renderAll();
       });
