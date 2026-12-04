@@ -272,7 +272,7 @@
         
         <div class="mt-4 flex items-baseline gap-2">
           <span id="kpi-am-count" class="text-4xl font-extrabold text-slate-900">0</span>
-          <span class="text-sm font-semibold text-slate-500">/ 12 cupos zona Amarilla</span>
+          <span class="text-sm font-semibold text-slate-500">/ 21 cupos zona Habilitada</span>
         </div>
 
         <!-- Desglose salidas 13:30 vs 14:00 -->
@@ -332,7 +332,7 @@
 
         <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-500">
           <span>Otros cupos (no CC):</span>
-          <span id="kpi-other-areas">12 sin registro CC (otras áreas / libres)</span>
+          <span id="kpi-other-areas">21 sin registro CC (otras áreas / libres)</span>
         </div>
       </div>
 
@@ -482,25 +482,7 @@
                   Cupo en Zona Disponible (Opcional - para el plano visual)
                 </label>
                 <select id="am-slot-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
-                  <option value="AUTO">Asignar automáticamente en el plano (1 - 12)</option>
-                  <optgroup label="Zona Amarilla Superior (7 cupos)">
-                    <option value="1">Cupo Amarillo #1 (Superior Izq - junto a Diamante)</option>
-                    <option value="2">Cupo Amarillo #2 (Superior)</option>
-                    <option value="3">Cupo Amarillo #3 (Superior)</option>
-                    <option value="4">Cupo Amarillo #4 (Superior)</option>
-                    <option value="5">Cupo Amarillo #5 (Superior)</option>
-                    <option value="6">Cupo Amarillo #6 (Superior)</option>
-                    <option value="7">Cupo Amarillo #7 (Superior)</option>
-                    <option value="8">Cupo Amarillo #8 (Superior Der - junto a Motos)</option>
-                  </optgroup>
-                  <optgroup label="Zona Amarilla Intermedia (1 cupo)">
-                    <option value="9">Cupo Amarillo #9 (Aislado Derecha)</option>
-                  </optgroup>
-                  <optgroup label="Zona Amarilla Inferior (3 cupos)">
-                    <option value="10">Cupo Amarillo #10 (Inferior Izq)</option>
-                    <option value="11">Cupo Amarillo #11 (Inferior Centro)</option>
-                    <option value="12">Cupo Amarillo #12 (Inferior Der - junto a Motos)</option>
-                  </optgroup>
+                  <option value="AUTO">Asignar automáticamente en el plano (1 - 21)</option>
                 </select>
               </div>
             </div>
@@ -544,7 +526,7 @@
                 <p class="text-xs text-slate-500">Cupos de parqueadero que se liberarán a las 13:30 o 14:00</p>
               </div>
               <span id="am-list-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">
-                0 / 12 Cupos
+                0 / 21 Cupos
               </span>
             </div>
 
@@ -582,26 +564,33 @@
     <!-- ===================================================================== -->
     <section id="tab-panel-map" class="tab-panel hidden space-y-5">
       <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
             <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="map" class="w-5 h-5 text-amber-500"></i>
-              <span>Plano Parqueaderos Edificio Técnico (Zona Amarilla: 12 Cupos)</span>
+              <span>Plano Parqueaderos Edificio Técnico (21 Cupos Habilitados + 2 Exclusivos CC)</span>
             </h3>
             <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-              Haz clic en cualquiera de los <strong>12 cupos amarillos</strong> para ver detalles o liberar un vehículo del Centro de Control.
+              Cada cupo inicia en <strong>Amarillo (En espera)</strong> y permite alternar entre <strong>Verde (Disponible)</strong> y <strong>Rojo (Ocupado)</strong>. Los cupos <strong>CC #1 y CC #2</strong> son exclusivos en <strong>Azul</strong> y habilitables en <strong>Verde</strong> por el administrador.
             </p>
           </div>
 
-          <!-- Leyenda visual -->
-          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
             <div class="flex items-center gap-1.5">
-              <span class="w-3.5 h-3.5 rounded bg-blue-600 border border-blue-800 inline-block"></span>
-              <span>Ocupado CC (Sale 13:30/14:00)</span>
+              <span class="w-3.5 h-3.5 rounded bg-amber-200 border-2 border-amber-500 inline-block"></span>
+              <span>En espera (Amarillo)</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <span class="w-3.5 h-3.5 rounded bg-amber-100 border-2 border-amber-400 inline-block"></span>
-              <span>Sin registro CC (Otras áreas / Libre)</span>
+              <span class="w-3.5 h-3.5 rounded bg-emerald-600 border border-emerald-800 inline-block"></span>
+              <span>Disponible (Verde)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-rose-600 border border-rose-800 inline-block"></span>
+              <span>Ocupado (Rojo)</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-blue-700 border border-blue-900 inline-block"></span>
+              <span>Exclusivo CC (Azul)</span>
             </div>
             <div class="flex items-center gap-1.5">
               <span class="w-3.5 h-3.5 rounded bg-orange-600 inline-block"></span>
@@ -610,114 +599,99 @@
           </div>
         </div>
 
-        <!-- Contenedor con scroll horizontal en pantallas pequeñas para preservar la geometría del plano -->
+        <div id="cc-exclusive-alert" class="hidden mt-4"></div>
+
         <div class="mt-5 overflow-x-auto map-scroll pb-2">
-          <div class="min-w-[880px] bg-slate-100 p-5 rounded-2xl border-2 border-slate-300 select-none">
-            
-            <!-- FILA SUPERIOR DEL PLANO -->
-            <div class="grid grid-cols-12 gap-1.5 items-stretch">
-              <!-- Mantenimiento y Soporte Técnico (Izquierda - 2 celdas visuales) -->
-              <div class="col-span-2 grid grid-cols-2 gap-1 bg-slate-200/90 p-1.5 rounded-xl border border-slate-300">
-                <div class="h-28 bg-slate-300/80 rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold text-slate-600">
-                  Mantenimiento<br/>O&M
+          <div class="min-w-[980px] bg-slate-100 p-5 rounded-2xl border-2 border-slate-300 select-none space-y-3">
+
+            <!-- FILA SUPERIOR -->
+            <div class="grid grid-cols-12 gap-2 items-stretch">
+              <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-900 text-center mb-1">
+                  Bloque Sup. Izq (20·18·21·19)
                 </div>
-                <div class="h-28 bg-slate-300/80 rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold text-slate-600">
-                  Mantenimiento<br/>O&M
-                </div>
+                <div id="map-top-left-slots" class="grid grid-cols-2 gap-1.5"></div>
               </div>
 
-              <!-- Reservados en Naranja: Subgerente y RESERVADO -->
-              <div class="col-span-2 grid grid-cols-2 gap-1 bg-orange-100 p-1.5 rounded-xl border border-orange-300">
-                <div class="h-28 bg-orange-600 text-white rounded-lg flex items-center justify-center font-extrabold text-xs tracking-wider shadow-inner">
-                  <span class="-rotate-90">SUBGERENTE</span>
+              <div class="col-span-2 grid grid-cols-3 gap-1 bg-orange-100/80 p-1.5 rounded-xl border border-orange-300 items-stretch">
+                <div class="h-full min-h-[172px] bg-orange-600 text-white rounded-lg flex items-center justify-center font-extrabold text-[10px] tracking-wider shadow-inner">
+                  <span class="-rotate-90 whitespace-nowrap">SUBGERENTE</span>
                 </div>
-                <div class="h-28 bg-orange-600 text-white rounded-lg flex items-center justify-center font-extrabold text-xs tracking-wider shadow-inner">
-                  <span class="-rotate-90">RESERVADO</span>
+                <div class="h-full min-h-[172px] bg-orange-600 text-white rounded-lg flex items-center justify-center font-extrabold text-[10px] tracking-wider shadow-inner">
+                  <span class="-rotate-90 whitespace-nowrap">RESERVADO</span>
                 </div>
+                <div id="map-slot-1" class="flex items-stretch"></div>
               </div>
 
-              <!-- ZONA AMARILLA SUPERIOR: 7 CUPOS (Slots 1 al 7) -->
-              <div class="col-span-7 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm">
+              <div class="col-span-7 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 text-center mb-1">
-                  Zona Amarilla Superior · Disponible por orden de llegada (7 Cupos)
+                  Zona Superior Central · Cupos #2 al #8
                 </div>
-                <div id="map-top-slots" class="grid grid-cols-8 gap-1">
-                  <!-- Renderizado JS Slots 1..8 -->
-                </div>
+                <div id="map-top-slots" class="grid grid-cols-7 gap-1.5"></div>
               </div>
 
-              <!-- Zona Motos Superior Derecha -->
               <div class="col-span-1 bg-sky-100/80 border border-sky-300 rounded-xl flex flex-col items-center justify-center p-1 text-center">
                 <i data-lucide="bike" class="w-5 h-5 text-sky-700 mb-1"></i>
                 <span class="text-[11px] font-extrabold text-sky-900">Motos</span>
               </div>
             </div>
 
-            <!-- CARRIL DE CIRCULACIÓN CENTRAL + CUPO AMARILLO AISLADO #9 -->
-            <div class="my-3 grid grid-cols-12 gap-1.5 items-center">
-              <div class="col-span-10 h-20 rounded-xl border border-dashed border-slate-300 bg-white/60 flex items-center justify-between px-6 text-xs text-slate-400 font-semibold">
-                <span class="flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Carril de maniobras Edificio Técnico</span>
-                <span>Ingresos Turno Mañana: 06:00 · Salidas: 13:30 / 14:00</span>
-              </div>
-              
-              <!-- ZONA AMARILLA INTERMEDIA DERECHA: 1 CUPO AISLADO (Slot 9) -->
-              <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm">
-                <div id="map-mid-slot">
-                  <!-- Renderizado JS Slot 9 -->
+            <!-- CARRIL CENTRAL + CUPOS DERECHOS #9 Y #10 -->
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-10 h-24 rounded-xl border border-dashed border-slate-300 bg-white/70 flex flex-col justify-center px-6 gap-2">
+                <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
+                  <span class="flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Carril de maniobras Edificio Técnico</span>
+                  <span>Ingresos Turno Mañana: 06:00 · Salidas: 13:30 / 14:00</span>
                 </div>
+                <div class="text-[11px] text-slate-400 font-mono text-center">
+                  Numeración activa: 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 · 19 · 20 · 21
+                </div>
+              </div>
+
+              <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-900 text-center mb-1">
+                  Derecha (#9 y #10)
+                </div>
+                <div id="map-mid-slot"></div>
               </div>
             </div>
 
-            <!-- FILA INFERIOR DEL PLANO -->
-            <div class="grid grid-cols-12 gap-1.5 items-stretch">
-              <!-- Mantenimiento O&M Inferior (3 espacios) -->
-              <div class="col-span-3 grid grid-cols-3 gap-1 bg-slate-200/90 p-1.5 rounded-xl border border-slate-300">
-                <div class="h-28 bg-slate-300/80 rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold text-slate-600">
-                  Manto.<br/>O&M
+            <!-- FILA INFERIOR -->
+            <div class="grid grid-cols-12 gap-2 items-stretch">
+              <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-900 text-center mb-1">
+                  Bloque Inf. Izq (16·14·17·15)
                 </div>
-                <div class="h-28 bg-slate-300/80 rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold text-slate-600">
-                  Manto.<br/>O&M
-                </div>
-                <div class="h-28 bg-slate-300/80 rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold text-slate-600">
-                  Manto.<br/>O&M
-                </div>
+                <div id="map-bot-left-slots" class="grid grid-cols-2 gap-1.5"></div>
               </div>
 
-              <!-- PARQUEADEROS CENTRO DE CONTROL / Área (2 espacios azul rey) -->
-              <div class="col-span-2 grid grid-cols-2 gap-1 bg-blue-950/10 p-1.5 rounded-xl border border-blue-800/30">
-                <div class="h-28 bg-blue-700 text-white rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold">
-                  CC #1 /<br/>PARQ CERCA A LA REJA
+              <div class="col-span-2 bg-blue-950/10 p-1.5 rounded-xl border border-blue-800/30 flex flex-col justify-between">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-blue-900 text-center mb-1">
+                  Exclusivos CC (Admin)
                 </div>
-                <div class="h-28 bg-blue-700 text-white rounded-lg flex items-center justify-center text-center p-1 text-[10px] font-bold">
-                  CC #2/<br/>PARQ CERCA A LA REJA 
-                </div>
+                <div id="map-cc-exclusive-slots" class="grid grid-cols-2 gap-1.5"></div>
               </div>
 
-              <!-- ZONA AMARILLA INFERIOR: 3 CUPOS (Slots 10, 11, 12) -->
-              <div class="col-span-5 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm">
+              <div class="col-span-6 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 text-center mb-1">
-                  Zona Amarilla Inferior (3 Cupos)
+                  Zona Inferior Central · Cupos #13, #12, #11
                 </div>
-                <div id="map-bot-slots" class="grid grid-cols-3 gap-1.5">
-                  <!-- Renderizado JS Slots 10..12 -->
-                </div>
+                <div id="map-bot-slots" class="grid grid-cols-3 gap-1.5"></div>
               </div>
 
-              <!-- Zona Motos Inferior Derecha -->
               <div class="col-span-2 bg-sky-100/80 border border-sky-300 rounded-xl flex flex-col items-center justify-center p-1 text-center">
                 <i data-lucide="bike" class="w-5 h-5 text-sky-700 mb-1"></i>
                 <span class="text-[11px] font-extrabold text-sky-900">Motos</span>
               </div>
             </div>
 
-            <!-- Leyenda inferior de áreas del edificio (Fiel a PARKING_2026.jpg) -->
-            <div class="mt-4 pt-3 border-t border-slate-300 flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-slate-700">
-              <span class="px-2.5 py-1 rounded bg-slate-300 text-slate-800">Mantenimiento y Soporte Técnico (5)</span>
-              <span class="px-2.5 py-1 rounded bg-rose-200 text-rose-900">Operación (4)</span>
-              <span class="px-2.5 py-1 rounded bg-emerald-200 text-emerald-900">Supply Chain (3)</span>
-              <span class="px-2.5 py-1 rounded bg-blue-700 text-white">PARQUEADEROS CENTRO DE CONTROL</span>
-              <span class="px-2.5 py-1 rounded bg-orange-600 text-white">Reservado (SUBEGERENTE / Diamante)</span>
-              <span class="px-2.5 py-1 rounded bg-amber-300 text-amber-950 border border-amber-500">Zona Amarilla Orden de Llegada (12)</span>
+            <div class="mt-4 pt-3 border-t border-slate-300 flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-semibold text-slate-700">
+              <span class="px-2.5 py-1 rounded bg-amber-200 text-amber-950 border border-amber-500">Amarillo: En Espera (21 Cupos)</span>
+              <span class="px-2.5 py-1 rounded bg-emerald-600 text-white">Verde: Disponible</span>
+              <span class="px-2.5 py-1 rounded bg-rose-600 text-white">Rojo: Ocupado</span>
+              <span class="px-2.5 py-1 rounded bg-blue-700 text-white">Azul: Exclusivo CC (CC #1 y CC #2)</span>
+              <span class="px-2.5 py-1 rounded bg-orange-600 text-white">Reservado (SUBGERENTE / Diamante)</span>
+              <span class="px-2.5 py-1 rounded bg-slate-300 text-slate-800">Mantenimiento y Soporte Técnico</span>
             </div>
 
           </div>
@@ -921,6 +895,8 @@
     const DEFAULT_FIREBASE_URL = 'https://controlparking-cc-default-rtdb.firebaseio.com';
     let isSavingRecord = false;
     const pendingLocalRecords = new Map();
+    const TOTAL_PARKING_SLOTS = 21;
+    const SLOT_STATE_CYCLE = ['WAITING', 'AVAILABLE', 'OCCUPIED'];
 
     function normalizeFirebaseUrl(rawUrl) {
       const clean = (rawUrl || '').trim();
@@ -932,6 +908,8 @@
       vehicles: [],
       amParked: [], // { recordId, vehicleId, owner, plate, model, color, exitTime: '13:30'|'14:00', slot: 1..12, timestamp }
       pmIntents: [], // { recordId, vehicleId, owner, plate, model, color, arrivalTime: '13:30'|'14:00', timestamp }
+      ccExclusiveEnabled: { 'CC #1': false, 'CC #2': false },
+      slotStates: {},
       selectedVehicleId: null,
       lastResetDate: null,
       firebaseUrl: 'https://controlparking-cc-default-rtdb.firebaseio.com/',
@@ -1189,6 +1167,8 @@ async function pushToFirebase() {
       body: JSON.stringify({
         amParked: amMap,
         pmIntents: pmMap,
+        ccExclusiveEnabled: state.ccExclusiveEnabled || { 'CC #1': false, 'CC #2': false },
+        slotStates: state.slotStates || {},
         updatedAt: Date.now()
       })
     });
@@ -1214,6 +1194,11 @@ async function pullFromFirebase(notify = false) {
     if (data) {
       state.amParked = normalizeRecords(data.amParked);
       state.pmIntents = normalizeRecords(data.pmIntents);
+      state.ccExclusiveEnabled = {
+        'CC #1': Boolean(data.ccExclusiveEnabled && data.ccExclusiveEnabled['CC #1']),
+        'CC #2': Boolean(data.ccExclusiveEnabled && data.ccExclusiveEnabled['CC #2'])
+     };
+      state.slotStates = (data.slotStates && typeof data.slotStates === 'object') ? data.slotStates : {};
       persistLocalActivityOnly();
       renderAll();
     } else if (state.amParked.length > 0 || state.pmIntents.length > 0) {
@@ -1452,9 +1437,10 @@ function startFirebasePolling() {
             showToast(`${vehicle.owner} ya tiene su vehículo registrado en el Turno Mañana.`, 'error');
             return;
           }
-          if (state.amParked.length >= 12) {
-            showToast('Los 12 cupos amarillos ya están ocupados por registros del CC.', 'error');
-            return;
+        
+          if (state.amParked.length >= TOTAL_PARKING_SLOTS) {
+          showToast(`Los ${TOTAL_PARKING_SLOTS} cupos habilitados ya están ocupados por registros del CC.`, 'error');
+          return;
           }
 
           const exitTime = document.querySelector('input[name="am-exit-time"]:checked').value;
@@ -1463,7 +1449,7 @@ function startFirebasePolling() {
             const num = Number(requestedSlot);
             if (state.amParked.some(r => Number(r.slot) === num)) {
               renderAmSlotOptions();
-              showToast(`El Cupo Amarillo #${num} ya está ocupado. Elige otro disponible o deja asignación automática.`, 'error');
+              showToast(`El Cupo  #${num} ya está ocupado. Elige otro disponible o deja asignación automática.`, 'error');
               return;
             }
           }
@@ -1570,7 +1556,7 @@ function startFirebasePolling() {
         const num = Number(requested);
         if (!usedSlots.has(num)) return num;
       }
-      for (let i = 1; i <= 12; i++) {
+      for (let i = 1; i <= TOTAL_PARKING_SLOTS; i++) {  
         if (!usedSlots.has(i)) return i;
       }
       return 1;
@@ -1585,35 +1571,21 @@ function startFirebasePolling() {
       state.amParked.forEach(rec => {
         occupiedBySlot.set(Number(rec.slot), rec);
       });
-
-      const makeOption = (slotNum, baseLabel) => {
+      
+        const makeOption = (slotNum, labelText) => {
         const occ = occupiedBySlot.get(slotNum);
         if (occ) {
           const firstName = (occ.owner || 'Otro operador').split(' ')[0];
-          return `<option value="${slotNum}" disabled class="bg-slate-100 text-slate-400">🔒 Cupo Amarillo #${slotNum} — OCUPADO (${escapeHtml(firstName)} · Sale ${escapeHtml(occ.exitTime)})</option>`;
+          return `<option value="${slotNum}" disabled class="bg-slate-100 text-slate-400">🔒 Cupo #${slotNum} — OCUPADO (${escapeHtml(firstName)} · Sale ${escapeHtml(occ.exitTime)})</option>`;
         }
-        return `<option value="${slotNum}" class="text-slate-800 bg-white">${baseLabel}</option>`;
+        return `<option value="${slotNum}" class="text-slate-800 bg-white">${labelText}</option>`;
       };
 
+      const allSlotNums = Array.from({ length: TOTAL_PARKING_SLOTS }, (_, idx) => idx + 1);
       select.innerHTML = `
-        <option value="AUTO">Asignar automáticamente en el plano (1 - 12)</option>
-        <optgroup label="Zona Amarilla Superior (7 cupos)">
-          ${makeOption(1, 'Cupo Amarillo #1 (Superior Izq - junto a Diamante)')}
-          ${makeOption(2, 'Cupo Amarillo #2 (Superior)')}
-          ${makeOption(3, 'Cupo Amarillo #3 (Superior)')}
-          ${makeOption(4, 'Cupo Amarillo #4 (Superior)')}
-          ${makeOption(5, 'Cupo Amarillo #5 (Superior)')}
-          ${makeOption(6, 'Cupo Amarillo #6 (Superior)')}
-          ${makeOption(7, 'Cupo Amarillo #7 (Superior)')}
-          ${makeOption(8, 'Cupo Amarillo #8 (Superior Der - junto a Motos)')}
-        </optgroup>
-        <optgroup label="Zona Amarilla Intermedia (1 cupo)">
-          ${makeOption(9, 'Cupo Amarillo #9 (Aislado Derecha)')}
-        </optgroup>
-        <optgroup label="Zona Amarilla Inferior (3 cupos)">
-          ${makeOption(10, 'Cupo Amarillo #10 (Inferior Izq)')}
-          ${makeOption(11, 'Cupo Amarillo #11 (Inferior Centro)')}
-          ${makeOption(12, 'Cupo Amarillo #12 (Inferior Der - junto a Motos)')}
+        <option value="AUTO">Asignar automáticamente en el plano (1 - ${TOTAL_PARKING_SLOTS})</option>
+        <optgroup label="Cupos Numerados del Plano (#1 al #${TOTAL_PARKING_SLOTS})">
+          ${allSlotNums.map(n => makeOption(n, `Cupo #${n}`)).join('')}
         </optgroup>
       `;
 
@@ -1672,47 +1644,49 @@ function startFirebasePolling() {
     function confirmPmParking(
       recordId
       ){
-       const slot =
-         prompt(
-           "¿Qué parqueadero ocupó? (1-12)"
-            );
-      if(
-        !slot
-        ) return;
-      const slotNumber =
-        Number(slot);
-      if(
-        slotNumber < 1 ||
-        slotNumber > 12
-        ){
-        showToast(
-          "Debe ingresar un parqueadero entre 1 y 12",
-          "error"
-           );
-        return;
-        }
-      const record =
-        state.pmIntents.find(
-          r =>
-          r.recordId === recordId
-            );
-      if(!record) return;
-      record.parkingConfirmed = true;
-      record.assignedSlot = slotNumber;
-      record.arrivalReal = new Date().toLocaleTimeString(
-        "es-CO",
-        {
-          timeZone: "America/Bogota",
-          hour:"2-digit",
-          minute:"2-digit"
-            }
-          );
-      renderAll();
-      saveSingleRecordToFirebase('pmIntents', record);
+      const slot = prompt(
+      `¿Qué parqueadero ocupó? (1-${TOTAL_PARKING_SLOTS})`
+    );
+    if (
+      !slot
+    ) return;
+    const slotNumber =
+      Number(slot);
+    if (
+      slotNumber < 1 ||
+      slotNumber > TOTAL_PARKING_SLOTS
+    ){
       showToast(
-        "Parqueadero confirmado",
-         "success"
+        `Debe ingresar un parqueadero entre 1 y ${TOTAL_PARKING_SLOTS}`,
+        "error"
       );
+      return;
+    }
+    const record =
+      state.pmIntents.find(
+        r =>
+        r.recordId === recordId
+      );
+    if(!record) return;
+    record.parkingConfirmed = true;
+    record.assignedSlot = slotNumber;
+    record.arrivalReal = new Date().toLocaleTimeString(
+      "es-CO",
+      {
+        timeZone: "America/Bogota",
+        hour: "2-digit",
+        minute: "2-digit"
+      }
+    );
+    if (!state.slotStates) state.slotStates = {};
+    state.slotStates[String(slotNumber)] = "OCCUPIED";
+    renderAll();
+    saveSingleRecordToFirebase('pmIntents', record);
+    pushToFirebase();
+    showToast(
+      "Parqueadero confirmado",
+      "success"
+    );   
      }
       
 
@@ -1982,61 +1956,219 @@ function startFirebasePolling() {
       }
     }
 
+    function getEffectiveSlotStatus(slotNum, amRecord) {
+      if (amRecord) return 'OCCUPIED';
+      const saved = state.slotStates && state.slotStates[String(slotNum)];
+      if (SLOT_STATE_CYCLE.includes(saved)) return saved;
+      return 'WAITING';
+    }
+
+    async function cycleSlotStatus(slotNum) {
+      const occ = state.amParked.find(r => Number(r.slot) === Number(slotNum));
+      const currentStatus = getEffectiveSlotStatus(slotNum, occ);
+      const nextIndex = (SLOT_STATE_CYCLE.indexOf(currentStatus) + 1) % SLOT_STATE_CYCLE.length;
+      const nextStatus = SLOT_STATE_CYCLE[nextIndex];
+
+      if (occ && currentStatus === 'OCCUPIED' && nextStatus !== 'OCCUPIED') {
+        if (!canRemoveRecord(occ)) return;
+        state.amParked = state.amParked.filter(r => r.recordId !== occ.recordId);
+        await deleteSingleRecordFromFirebase('amParked', occ.recordId);
+      }
+
+      if (!state.slotStates) state.slotStates = {};
+      state.slotStates[String(slotNum)] = nextStatus;
+
+      persistLocalActivityOnly();
+      await pushToFirebase();
+      renderAll();
+
+      const labels = {
+        WAITING: `Cupo #${slotNum} en AMARILLO (En espera)`,
+        AVAILABLE: `Cupo #${slotNum} marcado en VERDE (Disponible)`,
+        OCCUPIED: `Cupo #${slotNum} marcado en ROJO (Ocupado)`
+      };
+      showToast(labels[nextStatus], 'info');
+    }
+
+    async function toggleExclusiveCcSpot(spotCode) {
+      const enteredPin = prompt(`🔒 Acceso Administrador\nIngresa la clave para cambiar el estado de ${spotCode} hoy:`);
+      if (enteredPin === null) return;
+      if (enteredPin.trim() !== ADMIN_PIN) {
+        showToast('Clave de administrador incorrecta.', 'error');
+        return;
+      }
+
+      if (!state.ccExclusiveEnabled) {
+        state.ccExclusiveEnabled = { 'CC #1': false, 'CC #2': false };
+      }
+
+      const nextState = !state.ccExclusiveEnabled[spotCode];
+      state.ccExclusiveEnabled[spotCode] = nextState;
+
+      persistLocalActivityOnly();
+      await pushToFirebase();
+      renderAll();
+
+      if (nextState) {
+        showToast(`✅ ${spotCode} habilitado en VERDE como disponible por hoy.`, 'success');
+      } else {
+        showToast(`🔒 ${spotCode} volvió a estado EXCLUSIVO CC (Azul).`, 'info');
+      }
+    }
+
+    function renderExclusiveCcSlot(code, subCode, heightClass = 'h-20') {
+      const isEnabledToday = Boolean(state.ccExclusiveEnabled && state.ccExclusiveEnabled[code]);
+
+      if (isEnabledToday) {
+        return `
+          <div class="${heightClass} w-full rounded-lg bg-emerald-600 text-white p-1.5 flex flex-col justify-between items-center text-center shadow-sm border border-emerald-800 transition">
+            <div class="w-full flex items-center justify-between gap-1">
+              <span class="text-[9px] font-extrabold tracking-wide bg-emerald-950/50 px-1 py-0.5 rounded">${escapeHtml(code)}</span>
+              <button type="button" onclick="toggleExclusiveCcSpot('${escapeHtml(code)}')" class="text-[8px] font-bold bg-white text-emerald-900 hover:bg-emerald-100 px-1 py-0.5 rounded shadow-sm transition cursor-pointer" title="Volver a Exclusivo CC (Admin)">
+                Bloquear
+              </button>
+            </div>
+            <span class="text-[9px] font-extrabold uppercase bg-emerald-200 text-emerald-950 px-1 py-0.5 rounded">
+              Disponible Hoy
+            </span>
+            <span class="text-[8px] font-semibold leading-tight text-emerald-50">${escapeHtml(subCode)}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="${heightClass} w-full rounded-lg bg-blue-700 text-white p-1.5 flex flex-col justify-between items-center text-center shadow-sm border border-blue-900 transition">
+          <div class="w-full flex items-center justify-between gap-1">
+            <span class="text-[9px] font-extrabold tracking-wide bg-blue-950/60 px-1 py-0.5 rounded">${escapeHtml(code)}</span>
+            <button type="button" onclick="toggleExclusiveCcSpot('${escapeHtml(code)}')" class="text-[8px] font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950 px-1 py-0.5 rounded shadow-sm transition cursor-pointer" title="Habilitar hoy por disponibilidad (Admin)">
+              Habilitar
+            </button>
+          </div>
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-200"></i>
+          <span class="text-[8px] font-semibold leading-tight text-blue-100">${escapeHtml(subCode)}</span>
+        </div>
+      `;
+    }
+
     function renderParkingMap() {
       const slotMap = {};
       state.amParked.forEach(rec => {
         slotMap[Number(rec.slot)] = rec;
       });
 
+      const enabledSpots = ['CC #1', 'CC #2'].filter(
+        code => state.ccExclusiveEnabled && state.ccExclusiveEnabled[code]
+      );
+      const alertEl = document.getElementById('cc-exclusive-alert');
+      if (alertEl) {
+        if (enabledSpots.length > 0) {
+          alertEl.className = 'mt-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs font-semibold flex items-center gap-2';
+          alertEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span><strong>Aviso del día:</strong> Los cupos exclusivos <strong>${enabledSpots.join(' y ')}</strong> están habilitados en <strong>VERDE</strong> como disponibles hoy por autorización del administrador.</span>`;
+        } else {
+          alertEl.className = 'hidden';
+          alertEl.innerHTML = '';
+        }
+      }
+
       const renderSlotCard = (slotNum, heightClass = 'h-24') => {
         const occ = slotMap[slotNum];
-        if (occ) {
-          return `
-            <button type="button" onclick="releaseAmVehicle('${occ.recordId}')" title="Clic para liberar cupo de ${escapeHtml(occ.owner)}" class="${heightClass} w-full rounded-lg bg-blue-600 hover:bg-blue-700 text-white p-1.5 flex flex-col justify-between items-center text-center shadow-sm border border-blue-800 transition group">
-              <div class="w-full flex items-center justify-between text-[9px] font-extrabold text-blue-200">
-                <span>#${slotNum}</span>
-                <span class="px-1 rounded ${occ.exitTime === '13:30' ? 'bg-emerald-500 text-slate-950' : 'bg-sky-300 text-slate-950'}">${occ.exitTime}</span>
-              </div>
-              <div class="bg-amber-400 text-slate-950 font-extrabold text-[10px] px-1.5 py-0.5 rounded border border-slate-900 tracking-wider">
+        const status = getEffectiveSlotStatus(slotNum, occ);
+
+        const theme = {
+          WAITING: {
+            box: 'bg-amber-200/80 border-2 border-amber-500 text-amber-950',
+            badge: 'En espera',
+            badgeCls: 'bg-amber-400/90 text-slate-950',
+            btnLabel: 'Verde / Rojo',
+            btnCls: 'bg-white/95 hover:bg-white text-slate-900 border border-amber-500'
+          },
+          AVAILABLE: {
+            box: 'bg-emerald-600 border-2 border-emerald-800 text-white',
+            badge: 'Disponible',
+            badgeCls: 'bg-emerald-200 text-emerald-950',
+            btnLabel: 'Marcar Rojo',
+            btnCls: 'bg-rose-600 hover:bg-rose-500 text-white'
+          },
+          OCCUPIED: {
+            box: 'bg-rose-600 border-2 border-rose-800 text-white',
+            badge: 'Ocupado',
+            badgeCls: 'bg-rose-950/60 text-rose-100',
+            btnLabel: 'En Espera',
+            btnCls: 'bg-amber-300 hover:bg-amber-200 text-slate-950'
+          }
+        }[status];
+
+        return `
+          <div class="${heightClass} w-full rounded-lg ${theme.box} p-1 flex flex-col justify-between items-center text-center shadow-sm transition">
+            <div class="w-full flex items-center justify-between gap-0.5 text-[9px] font-extrabold">
+              <span>#${slotNum}</span>
+              <span class="px-1 py-0.2 rounded ${theme.badgeCls}">${theme.badge}</span>
+            </div>
+
+            ${occ ? `
+              <div class="bg-amber-400 text-slate-950 font-extrabold text-[9px] px-1 py-0.5 rounded border border-slate-900 tracking-wider">
                 ${escapeHtml(occ.plate)}
               </div>
-              <div class="text-[10px] font-semibold leading-tight line-clamp-1 w-full">
-                ${escapeHtml(occ.owner.split(' ')[0])}
+              <div class="text-[9px] font-semibold leading-tight line-clamp-1 w-full">
+                ${escapeHtml(occ.owner.split(' ')[0])} · ${escapeHtml(occ.exitTime)}
               </div>
+            ` : `
+              <div class="text-[9px] font-bold leading-tight opacity-95">
+                ${status === 'AVAILABLE' ? 'Disponible' : status === 'OCCUPIED' ? 'Ocupado' : 'En espera'}
+              </div>
+            `}
+
+            <button type="button" onclick="cycleSlotStatus(${slotNum})" class="w-full py-0.5 px-1 rounded text-[8px] font-extrabold ${theme.btnCls} transition cursor-pointer">
+              ${theme.btnLabel}
             </button>
-          `;
-        } else {
-          return `
-            <div class="${heightClass} w-full rounded-lg bg-amber-200/70 border border-dashed border-amber-500 p-1.5 flex flex-col justify-between items-center text-center">
-              <span class="text-[10px] font-extrabold text-amber-900 self-start">#${slotNum}</span>
-              <i data-lucide="car" class="w-4 h-4 text-amber-700/50"></i>
-              <span class="text-[9px] font-semibold text-amber-900/80 leading-tight">Sin reg. CC</span>
-            </div>
-          `;
-        }
+          </div>
+        `;
       };
 
-      // Top slots: 1..7
-      let topHtml = '';
-      for (let i = 1; i <= 7; i++) topHtml += renderSlotCard(i, 'h-24');
-      document.getElementById('map-top-slots').innerHTML = topHtml;
+      const topLeftEl = document.getElementById('map-top-left-slots');
+      if (topLeftEl) {
+        topLeftEl.innerHTML = [20, 18, 21, 19].map(n => renderSlotCard(n, 'h-20')).join('');
+      }
 
-      // Mid slot: 8 Y 9
-      document.getElementById(
-      'map-mid-slot'
-      ).innerHTML = `
-      <div class="grid grid-cols-1 gap-2">
-      ${renderSlotCard(8,'h-20')}
-      ${renderSlotCard(9,'h-20')}
-      </div>
-      `;
+      const slot1El = document.getElementById('map-slot-1');
+      if (slot1El) {
+        slot1El.innerHTML = renderSlotCard(1, 'h-full min-h-[172px]');
+      }
 
-      // Bottom slots: 10..12
-      let botHtml = '';
-      for (let i = 10; i <= 12; i++) botHtml += renderSlotCard(i, 'h-24');
-      document.getElementById('map-bot-slots').innerHTML = botHtml;
+      const topEl = document.getElementById('map-top-slots');
+      if (topEl) {
+        topEl.innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => renderSlotCard(n, 'h-24')).join('');
+      }
+
+      const midEl = document.getElementById('map-mid-slot');
+      if (midEl) {
+        midEl.innerHTML = `
+          <div class="grid grid-cols-1 gap-1.5">
+            ${renderSlotCard(9, 'h-20')}
+            ${renderSlotCard(10, 'h-20')}
+          </div>
+        `;
+      }
+
+      const botLeftEl = document.getElementById('map-bot-left-slots');
+      if (botLeftEl) {
+        botLeftEl.innerHTML = [16, 14, 17, 15].map(n => renderSlotCard(n, 'h-20')).join('');
+      }
+
+      const ccExclEl = document.getElementById('map-cc-exclusive-slots');
+      if (ccExclEl) {
+        ccExclEl.innerHTML = `
+          ${renderExclusiveCcSlot('CC #1', '#22 · Exclusivo', 'h-20')}
+          ${renderExclusiveCcSlot('CC #2', '#23 · Exclusivo', 'h-20')}
+        `;
+      }
+
+      const botEl = document.getElementById('map-bot-slots');
+      if (botEl) {
+        botEl.innerHTML = [13, 12, 11].map(n => renderSlotCard(n, 'h-24')).join('');
+      }
     }
-
+   
     function renderDirectory() {
       const q = (document.getElementById('dir-search-input').value || '').trim().toLowerCase();
       document.getElementById('dir-count-badge').textContent = state.vehicles.length;
