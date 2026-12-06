@@ -1242,10 +1242,11 @@ async function pullFromFirebase(notify = false) {
     if (data) {
       state.amParked = normalizeRecords(data.amParked);
       state.pmIntents = normalizeRecords(data.pmIntents);
+      const fbCc = data.ccExclusiveEnabled || {};
       state.ccExclusiveEnabled = {
-        'CC #1': Boolean(data.ccExclusiveEnabled && data.ccExclusiveEnabled['CC #1']),
-        'CC #2': Boolean(data.ccExclusiveEnabled && data.ccExclusiveEnabled['CC #2'])
-     };
+        'CC #1': Boolean(fbCc['CC #1'] ?? fbCc['CC _1']),
+        'CC #2': Boolean(fbCc['CC #2'] ?? fbCc['CC _2'])
+      };
       state.slotStates = (data.slotStates && typeof data.slotStates === 'object') ? data.slotStates : {};
       persistLocalActivityOnly();
       renderAll();
