@@ -1155,23 +1155,54 @@ async function pushToFirebase() {
   try {
     const todayKey = getTodayDateKey();
     const endpoint = `${state.firebaseUrl}/cc_parking/${todayKey}.json`;
-    const amMap = {};
-    const pmMap = {};
 
-    state.amParked.forEach(r => { if (r && r.recordId) amMap[r.recordId] = r; });
-    state.pmIntents.forEach(r => { if (r && r.recordId) pmMap[r.recordId] = r; });
+    const sanitizeFirebaseKey = (key) => {
+        if (key === null || key === undefined) return '';
+        return String(key).trim().replace(/[.#$/[\]]/g, '_');
+      };
 
-    await fetch(endpoint, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        amParked: amMap,
-        pmIntents: pmMap,
-        ccExclusiveEnabled: state.ccExclusiveEnabled || { 'CC #1': false, 'CC #2': false },
-        slotStates: state.slotStates || {},
-        updatedAt: Date.now()
-      })
-    });
+      const amMap = {};
+      (state.amParked || []).forEach(r => {
+        const safeKey = sanitizeFirebaseKey(r && r.recordId);
+        if (safeKey) {
+          amMap[safeKey] = { ...r, recordId: safeKey };
+        }
+      });
+
+      const pmMap = {};
+      (state.pmIntents || []).forEach(r => {
+        const safeKey = sanitizeFirebaseKey(r && r.recordId);
+        if (safeKey) {
+          pmMap[safeKey] = { ...r, recordId: safeKey };
+        }
+      });
+
+      const cleanSlotStates = {};
+      if (state.slotStates && typeof state.slotStates === 'object') {
+        Object.entries(state.slotStates).forEach(([k, v]) => {
+          const safeKey = sanitizeFirebaseKey(k);
+          if (safeKey && SLOT_STATE_CYCLE.includes(v)) {
+            cleanSlotStates[safeKey] = v;
+          }
+        });
+      }
+
+      const cleanCcExclusive = {
+        'CC #1': Boolean(state.ccExclusiveEnabled && state.ccExclusiveEnabled['CC #1']),
+        'CC #2': Boolean(state.ccExclusiveEnabled && state.ccExclusiveEnabled['CC #2'])
+      };
+
+      await fetch(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amParked: amMap,
+          pmIntents: pmMap,
+          ccExclusiveEnabled: cleanCcExclusive,
+          slotStates: cleanSlotStates,
+          updatedAt: Date.now()
+        })
+      });
     updateSyncUI(true, 'Sincronizado');
   } catch (err) {
     updateSyncUI(false, 'Error Red');
