@@ -613,22 +613,20 @@
                 <div id="map-top-left-slots" class="grid grid-cols-2 gap-1.5"></div>
               </div>
 
-              <div class="col-span-2 grid grid-cols-3 gap-1 bg-orange-100/80 p-1.5 rounded-xl border border-orange-300 items-stretch">
+              <div class="col-span-2 grid grid-cols-2 gap-1.5 bg-orange-100/80 p-1.5 rounded-xl border border-orange-300 items-stretch">
                 <div class="h-full min-h-[172px] bg-orange-600 text-white rounded-lg flex items-center justify-center font-extrabold text-[10px] tracking-wider shadow-inner">
                   <span class="-rotate-90 whitespace-nowrap">SUBGERENTE</span>
-                </div>
-                <div class="h-full min-h-[172px] bg-orange-600 text-white rounded-lg flex items-center justify-center font-extrabold text-[10px] tracking-wider shadow-inner">
-                  <span class="-rotate-90 whitespace-nowrap">RESERVADO</span>
                 </div>
                 <div id="map-slot-1" class="flex items-stretch"></div>
               </div>
 
-              <div class="col-span-7 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
-                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 text-center mb-1">
+              <div class="col-span-7 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-start">
+                <div id="map-top-slots" class="flex items-start gap-1.5"></div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 text-center mt-1.5">
                   Zona Superior Central · Cupos #2 al #8
                 </div>
-                <div id="map-top-slots" class="grid grid-cols-7 gap-1.5"></div>
               </div>
+
 
               <div class="col-span-1 bg-sky-100/80 border border-sky-300 rounded-xl flex flex-col items-center justify-center p-1 text-center">
                 <i data-lucide="bike" class="w-5 h-5 text-sky-700 mb-1"></i>
@@ -640,12 +638,11 @@
             <div class="grid grid-cols-12 gap-2 items-center">
               <div class="col-span-10 h-24 rounded-xl border border-dashed border-slate-300 bg-white/70 flex flex-col justify-center px-6 gap-2">
                 <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
-                  <span class="flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Carril de maniobras Edificio Técnico</span>
+                  <span class="flex items-center gap-1.5"><i data-lucide="arrow-left-right" class="w-4 h-4"></i> Carril de acceso pasrqueaderos del Edificio Técnico</span>
                   <span>Ingresos Turno Mañana: 06:00 · Salidas: 13:30 / 14:00</span>
                 </div>
                 <div class="text-[11px] text-slate-400 font-mono text-center">
-                  Numeración activa: 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9 · 10 · 11 · 12 · 13 · 14 · 15 · 16 · 17 · 18 · 19 · 20 · 21
-                </div>
+              </div>
               </div>
 
               <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm">
@@ -658,22 +655,26 @@
 
             <!-- FILA INFERIOR -->
             <div class="grid grid-cols-12 gap-2 items-stretch">
-              <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
-                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-900 text-center mb-1">
-                  Bloque Inf. Izq (16·14·17·15)
-                </div>
-                <div id="map-bot-left-slots" class="grid grid-cols-2 gap-1.5"></div>
-              </div>
 
-              <div class="col-span-2 bg-blue-950/10 p-1.5 rounded-xl border border-blue-800/30 flex flex-col justify-between">
+               <div class="col-span-2 bg-blue-950/10 p-1.5 rounded-xl border border-blue-800/30 flex flex-col justify-between">
                 <div class="text-[9px] font-extrabold uppercase tracking-wider text-blue-900 text-center mb-1">
+                 
                   Exclusivos CC (Admin)
                 </div>
                 <div id="map-cc-exclusive-slots" class="grid grid-cols-2 gap-1.5"></div>
               </div>
+              
+              <div class="col-span-2 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
+                <div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-900 text-center mb-1">
+                  
+                  Bloque Inf. Izq (16·14·17·15)
+                </div>
+                <div id="map-bot-left-slots" class="grid grid-cols-2 gap-1.5"></div>
+              </div>           
 
               <div class="col-span-6 bg-amber-50/90 p-1.5 rounded-xl border-2 border-amber-400 shadow-sm flex flex-col justify-between">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 text-center mb-1">
+                  
                   Zona Inferior Central · Cupos #13, #12, #11
                 </div>
                 <div id="map-bot-slots" class="grid grid-cols-3 gap-1.5"></div>
@@ -1242,10 +1243,11 @@ async function pullFromFirebase(notify = false) {
     if (data) {
       state.amParked = normalizeRecords(data.amParked);
       state.pmIntents = normalizeRecords(data.pmIntents);
+      const fbCc = data.ccExclusiveEnabled || {};
       state.ccExclusiveEnabled = {
-        'CC #1': Boolean(data.ccExclusiveEnabled && data.ccExclusiveEnabled['CC #1']),
-        'CC #2': Boolean(data.ccExclusiveEnabled && data.ccExclusiveEnabled['CC #2'])
-     };
+        'CC #1': Boolean(fbCc['CC #1'] ?? fbCc['CC _1']),
+        'CC #2': Boolean(fbCc['CC #2'] ?? fbCc['CC _2'])
+      };
       state.slotStates = (data.slotStates && typeof data.slotStates === 'object') ? data.slotStates : {};
       persistLocalActivityOnly();
       renderAll();
@@ -2185,7 +2187,7 @@ function startFirebasePolling() {
 
       const topEl = document.getElementById('map-top-slots');
       if (topEl) {
-        topEl.innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => renderSlotCard(n, 'h-24')).join('');
+        topEl.innerHTML = [2, 3, 4, 5, 6, 7, 8].map(n => renderSlotCard(n, 'h-36')).join('');
       }
 
       const midEl = document.getElementById('map-mid-slot');
@@ -2213,7 +2215,7 @@ function startFirebasePolling() {
 
       const botEl = document.getElementById('map-bot-slots');
       if (botEl) {
-        botEl.innerHTML = [13, 12, 11].map(n => renderSlotCard(n, 'h-24')).join('');
+        botEl.innerHTML = [13, 12, 11].map(n => renderSlotCard(n, 'h-36')).join('');
       }
     }
    
