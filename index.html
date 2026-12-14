@@ -2545,7 +2545,7 @@ function startFirebasePolling() {
       const pmParked = state.pmIntents.filter(x => x.parkingConfirmed).length;
       const pmPending = state.pmIntents.filter(x => !x.parkingConfirmed).length;
       const pmTotal = state.pmIntents.length;
-      const otherAreasCount = Math.max(0, 12 - amTotal - pmParked);
+      const otherAreasCount = Math.max(0, 21 - amTotal - pmParked);
 
       document.getElementById('kpi-am-count').textContent = amTotal;
       document.getElementById('kpi-exit-1330').textContent = exit1330;
