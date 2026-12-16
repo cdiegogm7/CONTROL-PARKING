@@ -365,7 +365,7 @@
       </button>
       <button onclick="switchTab('sync')" id="tab-btn-sync" class="tab-btn flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
         <i data-lucide="cloud" class="w-4 h-4"></i>
-        <span>GitHub & Conexión</span>
+        <span>PROGRAMACION DE ZONAS</span>
       </button>
     </nav>
 
@@ -1052,29 +1052,86 @@
           </div>
         </div>
 
-        <!-- Tarjeta Despliegue en GitHub Pages -->
+        <!-- Tarjeta Programación de Turnos del Día (desde Excel) -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="p-3 rounded-xl bg-slate-900 text-white">
-              <i data-lucide="git-branch" class="w-6 h-6"></i>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="p-3 rounded-xl bg-blue-100 text-blue-700">
+                <i data-lucide="calendar-days" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Programación de Turnos del Día</h3>
+                <p id="daily-schedule-subtitle" class="text-xs text-slate-500">
+                  Cargada desde el Excel semanal · Varía según la fecha seleccionada
+                </p>
+              </div>
             </div>
+            <span id="daily-schedule-day-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-slate-100 text-slate-700 w-fit">
+              Sin programación
+            </span>
+          </div>
+
+          <!-- Controles de fecha / día de la semana y filtro de turno -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
             <div>
-              <h3 class="text-lg font-bold text-slate-900">Publicar en tu cuenta de GitHub</h3>
-              <p class="text-xs text-slate-500">Alojamiento gratuito 24/7 con enlace web para compartir por WhatsApp/Teams</p>
+              <label for="daily-schedule-date" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                Fecha de consulta
+              </label>
+              <input
+                type="date"
+                id="daily-schedule-date"
+                onchange="renderDailyScheduleFromExcel()"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div>
+              <label for="daily-schedule-day-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                Día en el Excel
+              </label>
+              <select
+                id="daily-schedule-day-select"
+                onchange="renderDailyScheduleFromExcel()"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Automático por fecha</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="daily-schedule-shift-filter" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+                Turno
+              </label>
+              <select
+                id="daily-schedule-shift-filter"
+                onchange="renderDailyScheduleFromExcel()"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="ALL">Todos (Mañana / Tarde / Noche)</option>
+                <option value="MAÑANA">Solo Turno Mañana</option>
+                <option value="TARDE">Solo Turno Tarde</option>
+                <option value="NOCHE">Solo Turno Noche</option>
+              </select>
             </div>
           </div>
 
-          <ol class="list-decimal list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed">
-            <li>Inicia sesión en tu cuenta de <strong>GitHub</strong> y crea un repositorio nuevo llamado <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">control-parking-cc</code> (público).</li>
-            <li>Sube este único archivo con el nombre exacto <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">index.html</code> (puedes usar el botón <em>"Add file → Upload files"</em> o copiar el código directamente).</li>
-            <li>Ve a la pestaña <strong>Settings</strong> (Configuración) del repositorio y en el menú lateral selecciona <strong>Pages</strong>.</li>
-            <li>En <em>"Build and deployment → Branch"</em> elige <strong>main</strong> y carpeta <strong>/ (root)</strong>, luego pulsa <strong>Save</strong>.</li>
-            <li>GitHub se entrega  enlace público para uso de la aplicación listo para abrir desde cualquier celular o su laptop.</li>
-          </ol>
+          <!-- Buscador rápido por operador o zona -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input
+              type="text"
+              id="daily-schedule-search"
+              oninput="renderDailyScheduleFromExcel()"
+              placeholder="Buscar operador, consola o zona del día..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs font-medium outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
 
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>Arquitectura HTML</span>
-            <span class="font-semibold text-emerald-600">GitHub Pages</span>
+          <!-- Contenedor donde se pintará la tabla del día -->
+          <div id="daily-schedule-container" class="overflow-x-auto max-h-[420px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/50">
+            <div class="p-8 text-center text-xs text-slate-500">
+              Carga el archivo Excel de programación semanal para ver aquí la distribución por zona y turno del día.
+            </div>
           </div>
         </div>
 
@@ -1318,6 +1375,71 @@
       const byDayShift = {};
       const dayLabels = [];
 
+      const dailyRowsByDay = {};
+      const dayColMap = {};
+
+    columns.forEach((col, idx) => {
+      if (!col.dayLabel) return;
+      if (!dayColMap[col.dayLabel]) {
+        dayColMap[col.dayLabel] = {
+          morningPersonCol: null,
+          morningConsCol: null,
+          afternoonPersonCol: null,
+          afternoonConsCol: null,
+          nightPersonCol: null,
+          nightConsCol: null
+        };
+      }
+      const nextCol = columns[idx + 1];
+      const nextIsCons = nextCol && nextCol.dayLabel === col.dayLabel && nextCol.shift === 'CONS';
+
+      if (col.shift === 'MANANA' || col.shift === 'MAÑANA') {
+        dayColMap[col.dayLabel].morningPersonCol = col.colIdx;
+        if (nextIsCons) dayColMap[col.dayLabel].morningConsCol = nextCol.colIdx;
+      } else if (col.shift === 'TARDE') {
+        dayColMap[col.dayLabel].afternoonPersonCol = col.colIdx;
+        if (nextIsCons) dayColMap[col.dayLabel].afternoonConsCol = nextCol.colIdx;
+      } else if (col.shift === 'NOCHE') {
+        dayColMap[col.dayLabel].nightPersonCol = col.colIdx;
+        if (nextIsCons) dayColMap[col.dayLabel].nightConsCol = nextCol.colIdx;
+      }
+    });
+
+    Object.entries(dayColMap).forEach(([dLabel, map]) => {
+      const listRows = [];
+      for (let r = 2; r < rows.length; r++) {
+        const zoneName = String(rows[r][0] || '').replace(/\s+/g, ' ').trim();
+        if (!zoneName) continue;
+
+        const mPerson = map.morningPersonCol != null ? String(rows[r][map.morningPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
+        const mCons   = map.morningConsCol != null ? String(rows[r][map.morningConsCol] || '').replace(/\s+/g, ' ').trim() : '';
+        const tPerson = map.afternoonPersonCol != null ? String(rows[r][map.afternoonPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
+        const tCons   = map.afternoonConsCol != null ? String(rows[r][map.afternoonConsCol] || '').replace(/\s+/g, ' ').trim() : '';
+        const nPerson = map.nightPersonCol != null ? String(rows[r][map.nightPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
+        const nCons   = map.nightConsCol != null ? String(rows[r][map.nightConsCol] || '').replace(/\s+/g, ' ').trim() : '';
+
+        const cleanCons = v => (v === '0' ? '' : v);
+        const cleanPerson = v => (v === '0' ? '' : v);
+
+        const pM = cleanPerson(mPerson);
+        const cM = cleanCons(mCons);
+        const pT = cleanPerson(tPerson);
+        const cT = cleanCons(tCons);
+        const pN = cleanPerson(nPerson);
+        const cN = cleanCons(nCons);
+
+        if (!pM && !cM && !pT && !cT && !pN && !cN) continue;
+
+        listRows.push({
+          zone: zoneName,
+          morning: { person: pM, cons: cM },
+          afternoon: { person: pT, cons: cT },
+          night: { person: pN, cons: cN }
+        });
+      }
+      dailyRowsByDay[dLabel] = listRows;
+    });     
+
       columns.forEach(col => {
         if (!col.dayLabel || !['MANANA', 'MAÑANA', 'TARDE', 'NOCHE'].includes(col.shift)) return;
         const normShift = col.shift === 'MANANA' ? 'MAÑANA' : col.shift;
@@ -1350,7 +1472,8 @@
         sheetName,
         uploadedAt: getTodayDateKey(),
         dayLabels,
-        byDayShift
+        byDayShift,
+        dailyRowsByDay
       };
     }
 
@@ -1487,6 +1610,136 @@
           showToast('No se pudo leer el Excel de programación semanal.', 'error');
         }
       });
+    }
+
+   function renderDailyScheduleFromExcel() {
+      const dateInput = document.getElementById('daily-schedule-date');
+      const daySelect = document.getElementById('daily-schedule-day-select');
+      const shiftFilter = document.getElementById('daily-schedule-shift-filter')?.value || 'ALL';
+      const searchQ = (document.getElementById('daily-schedule-search')?.value || '').trim().toLowerCase();
+      const badge = document.getElementById('daily-schedule-day-badge');
+      const container = document.getElementById('daily-schedule-container');
+
+      if (!container) return;
+
+      if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayDateKey();
+      }
+
+      const schedule = state.weeklySchedule;
+      if (!schedule || (!schedule.dailyRowsByDay && !schedule.byDayShift)) {
+        if (badge) badge.textContent = 'Sin programación';
+        container.innerHTML = `
+          <div class="p-8 text-center text-xs text-slate-500">
+            No hay programación semanal cargada. Súbela desde <strong>Registro Rápido Vehículos</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      const sourceMap = schedule.dailyRowsByDay || {};
+      const dayLabels = Array.isArray(schedule.dayLabels) && schedule.dayLabels.length
+        ? schedule.dayLabels
+        : Object.keys(sourceMap).length ? Object.keys(sourceMap) : Object.keys(schedule.byDayShift || {});
+
+      if (daySelect) {
+        const prevVal = daySelect.value;
+        daySelect.innerHTML = `<option value="">Automático por fecha</option>` + dayLabels.map(lbl =>
+          `<option value="${escapeHtml(lbl)}">${escapeHtml(lbl)}</option>`
+        ).join('');
+        if (prevVal && dayLabels.includes(prevVal)) {
+          daySelect.value = prevVal;
+        }
+      }
+
+      let activeDayLabel = daySelect?.value || '';
+      if (!activeDayLabel) {
+        const chosenDate = dateInput?.value ? new Date(`${dateInput.value}T12:00:00-05:00`) : new Date();
+        const parts = new Intl.DateTimeFormat('es-CO', {
+          timeZone: 'America/Bogota',
+          weekday: 'long',
+          day: '2-digit',
+          month: 'short'
+        }).formatToParts(chosenDate);
+        const wk = normalizePersonKey((parts.find(p => p.type === 'weekday')?.value || '').split(',')[0]);
+        const dayNum = parts.find(p => p.type === 'day')?.value || '';
+        const monShort = normalizePersonKey((parts.find(p => p.type === 'month')?.value || '').replace('.', '')).slice(0, 3);
+        const dateToken = dayNum && monShort ? `${parseInt(dayNum, 10)}-${monShort}` : '';
+
+        activeDayLabel =
+          dayLabels.find(lbl => dateToken && normalizePersonKey(lbl).includes(dateToken)) ||
+          dayLabels.find(lbl => wk && normalizePersonKey(lbl).includes(wk)) ||
+          dayLabels[0] ||
+          '';
+      }
+
+      if (badge) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800 w-fit';
+        badge.textContent = activeDayLabel || 'Día activo';
+      }
+
+      let rows = Array.isArray(sourceMap[activeDayLabel]) ? [...sourceMap[activeDayLabel]] : [];
+
+      if (searchQ) {
+        rows = rows.filter(r => {
+          const hay = [
+            r.zone,
+            r.morning?.person, r.morning?.cons,
+            r.afternoon?.person, r.afternoon?.cons,
+            r.night?.person, r.night?.cons
+          ].join(' ').toLowerCase();
+          return hay.includes(searchQ);
+        });
+      }
+
+      if (!rows.length) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-500">
+            No se encontraron filas para el filtro en <strong>${escapeHtml(activeDayLabel)}</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      const showM = shiftFilter === 'ALL' || shiftFilter === 'MAÑANA';
+      const showT = shiftFilter === 'ALL' || shiftFilter === 'TARDE';
+      const showN = shiftFilter === 'ALL' || shiftFilter === 'NOCHE';
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-[11px]">
+          <thead class="sticky top-0 z-10">
+            <tr class="bg-slate-800 text-white text-[10px] uppercase tracking-wider">
+              <th class="py-2 px-2.5 border border-slate-700">HORARIO</th>
+              ${showM ? '<th class="py-2 px-2.5 border border-slate-700 bg-sky-900 text-center">MAÑANA</th><th class="py-2 px-1.5 border border-slate-700 bg-sky-950 text-center">CONS</th>' : ''}
+              ${showT ? '<th class="py-2 px-2.5 border border-slate-700 bg-amber-800 text-center">TARDE</th><th class="py-2 px-1.5 border border-slate-700 bg-amber-950 text-center">CONS</th>' : ''}
+              ${showN ? '<th class="py-2 px-2.5 border border-slate-700 bg-indigo-900 text-center">NOCHE</th>' : ''}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            ${rows.map((r, idx) => {
+              const zebra = idx % 2 === 1 ? 'bg-slate-50/80' : 'bg-white';
+              const isRoleSummary = /^(OPERADOR|INTEGRADOR)$/i.test((r.zone || '').trim());
+              const rowClass = isRoleSummary ? 'bg-slate-200/80 font-extrabold text-slate-900' : zebra;
+              return `
+                <tr class="${rowClass} hover:bg-blue-50/60">
+                  <td class="py-1.5 px-2.5 border border-slate-200 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(r.zone || '')}</td>
+                  ${showM ? `
+                    <td class="py-1.5 px-2.5 border border-slate-200 text-slate-800 whitespace-nowrap">${escapeHtml(r.morning?.person || '—')}</td>
+                    <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-slate-700 bg-sky-50/50">${escapeHtml(r.morning?.cons || '')}</td>
+                  ` : ''}
+                  ${showT ? `
+                    <td class="py-1.5 px-2.5 border border-slate-200 text-slate-800 whitespace-nowrap">${escapeHtml(r.afternoon?.person || '—')}</td>
+                    <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-slate-700 bg-amber-50/50">${escapeHtml(r.afternoon?.cons || '')}</td>
+                  ` : ''}
+                  ${showN ? `
+                    <td class="py-1.5 px-2.5 border border-slate-200 text-slate-800 whitespace-nowrap">${escapeHtml(r.night?.person || '—')}</td>
+                  ` : ''}
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
     }
     
 
