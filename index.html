@@ -1352,6 +1352,21 @@
       const dayRow = rows[0] || [];
       const shiftRow = rows[1] || [];
 
+      const normalizeShiftHeader = (val) => {
+        const s = String(val || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toUpperCase()
+          .replace(/[^A-Z0-9]+/g, ' ')
+          .trim();
+
+        if (s === 'CONS' || s === 'CON' || s.startsWith('CONS ') || s.startsWith('CONSOLA')) return 'CONS';
+        if (s.includes('MANANA')) return 'MAÑANA';
+        if (s.includes('TARDE')) return 'TARDE';
+        if (s.includes('NOCHE')) return 'NOCHE';
+        return normalizePersonKey(val);
+      };
+
       let currentDay = '';
       const columns = shiftRow.map((shiftVal, colIdx) => {
         const rawDay = String(dayRow[colIdx] || '').replace(/\s+/g, ' ').trim().toUpperCase();
@@ -1361,7 +1376,7 @@
         return {
           colIdx,
           dayLabel: currentDay,
-          shift: normalizePersonKey(shiftVal)
+          shift: normalizeShiftHeader(shiftVal)
         };
       });
 
@@ -1371,67 +1386,71 @@
       const dailyRowsByDay = {};
       const dayColMap = {};
 
-    columns.forEach((col, idx) => {
-      if (!col.dayLabel) return;
-      if (!dayColMap[col.dayLabel]) {
-        dayColMap[col.dayLabel] = {
-          morningPersonCol: null,
-          morningConsCol: null,
-          afternoonPersonCol: null,
-          afternoonConsCol: null,
-          nightPersonCol: null,
-          nightConsCol: null
-        };
-      }
-      const nextCol = columns[idx + 1];
-      const nextIsCons = nextCol && nextCol.dayLabel === col.dayLabel && nextCol.shift === 'CONS';
+      columns.forEach((col, idx) => {
+        if (!col.dayLabel) return;
+        if (!dayColMap[col.dayLabel]) {
+          dayColMap[col.dayLabel] = {
+            morningPersonCol: null,
+            morningConsCol: null,
+            afternoonPersonCol: null,
+            afternoonConsCol: null,
+            nightPersonCol: null,
+            nightConsCol: null
+          };
+        }
 
-      if (col.shift === 'MANANA' || col.shift === 'MAÑANA') {
-        dayColMap[col.dayLabel].morningPersonCol = col.colIdx;
-        if (nextIsCons) dayColMap[col.dayLabel].morningConsCol = nextCol.colIdx;
-      } else if (col.shift === 'TARDE') {
-        dayColMap[col.dayLabel].afternoonPersonCol = col.colIdx;
-        if (nextIsCons) dayColMap[col.dayLabel].afternoonConsCol = nextCol.colIdx;
-      } else if (col.shift === 'NOCHE') {
-        dayColMap[col.dayLabel].nightPersonCol = col.colIdx;
-        if (nextIsCons) dayColMap[col.dayLabel].nightConsCol = nextCol.colIdx;
-      }
-    });
+        const prevCol = columns[idx - 1];
+        const nextCol = columns[idx + 1];
+        const prevIsCons = prevCol && prevCol.dayLabel === col.dayLabel && prevCol.shift === 'CONS';
+        const nextIsCons = nextCol && nextCol.dayLabel === col.dayLabel && nextCol.shift === 'CONS';
+        const consColIdx = prevIsCons ? prevCol.colIdx : (nextIsCons ? nextCol.colIdx : null);
 
-    Object.entries(dayColMap).forEach(([dLabel, map]) => {
-      const listRows = [];
-      for (let r = 2; r < rows.length; r++) {
-        const zoneName = String(rows[r][0] || '').replace(/\s+/g, ' ').trim();
-        if (!zoneName) continue;
+        if (col.shift === 'MANANA' || col.shift === 'MAÑANA') {
+          dayColMap[col.dayLabel].morningPersonCol = col.colIdx;
+          if (consColIdx !== null) dayColMap[col.dayLabel].morningConsCol = consColIdx;
+        } else if (col.shift === 'TARDE') {
+          dayColMap[col.dayLabel].afternoonPersonCol = col.colIdx;
+          if (consColIdx !== null) dayColMap[col.dayLabel].afternoonConsCol = consColIdx;
+        } else if (col.shift === 'NOCHE') {
+          dayColMap[col.dayLabel].nightPersonCol = col.colIdx;
+          if (consColIdx !== null) dayColMap[col.dayLabel].nightConsCol = consColIdx;
+        }
+      });
 
-        const mPerson = map.morningPersonCol != null ? String(rows[r][map.morningPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
-        const mCons   = map.morningConsCol != null ? String(rows[r][map.morningConsCol] || '').replace(/\s+/g, ' ').trim() : '';
-        const tPerson = map.afternoonPersonCol != null ? String(rows[r][map.afternoonPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
-        const tCons   = map.afternoonConsCol != null ? String(rows[r][map.afternoonConsCol] || '').replace(/\s+/g, ' ').trim() : '';
-        const nPerson = map.nightPersonCol != null ? String(rows[r][map.nightPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
-        const nCons   = map.nightConsCol != null ? String(rows[r][map.nightConsCol] || '').replace(/\s+/g, ' ').trim() : '';
+      Object.entries(dayColMap).forEach(([dLabel, map]) => {
+        const listRows = [];
+        for (let r = 2; r < rows.length; r++) {
+          const zoneName = String(rows[r][0] || '').replace(/\s+/g, ' ').trim();
+          if (!zoneName) continue;
 
-        const cleanCons = v => (v === '0' ? '' : v);
-        const cleanPerson = v => (v === '0' ? '' : v);
+          const mPerson = map.morningPersonCol != null ? String(rows[r][map.morningPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
+          const mCons   = map.morningConsCol != null ? String(rows[r][map.morningConsCol] || '').replace(/\s+/g, ' ').trim() : '';
+          const tPerson = map.afternoonPersonCol != null ? String(rows[r][map.afternoonPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
+          const tCons   = map.afternoonConsCol != null ? String(rows[r][map.afternoonConsCol] || '').replace(/\s+/g, ' ').trim() : '';
+          const nPerson = map.nightPersonCol != null ? String(rows[r][map.nightPersonCol] || '').replace(/\s+/g, ' ').trim() : '';
+          const nCons   = map.nightConsCol != null ? String(rows[r][map.nightConsCol] || '').replace(/\s+/g, ' ').trim() : '';
 
-        const pM = cleanPerson(mPerson);
-        const cM = cleanCons(mCons);
-        const pT = cleanPerson(tPerson);
-        const cT = cleanCons(tCons);
-        const pN = cleanPerson(nPerson);
-        const cN = cleanCons(nCons);
+          const cleanCons = v => v;
+          const cleanPerson = v => (v === '0' ? '' : v);
 
-        if (!pM && !cM && !pT && !cT && !pN && !cN) continue;
+          const pM = cleanPerson(mPerson);
+          const cM = cleanCons(mCons);
+          const pT = cleanPerson(tPerson);
+          const cT = cleanCons(tCons);
+          const pN = cleanPerson(nPerson);
+          const cN = cleanCons(nCons);
 
-        listRows.push({
-          zone: zoneName,
-          morning: { person: pM, cons: cM },
-          afternoon: { person: pT, cons: cT },
-          night: { person: pN, cons: cN }
-        });
-      }
-      dailyRowsByDay[dLabel] = listRows;
-    });     
+          if (!pM && !cM && !pT && !cT && !pN && !cN) continue;
+
+          listRows.push({
+            zone: zoneName,
+            morning: { person: pM, cons: cM },
+            afternoon: { person: pT, cons: cT },
+            night: { person: pN, cons: cN }
+          });
+        }
+        dailyRowsByDay[dLabel] = listRows;
+      });
 
       columns.forEach(col => {
         if (!col.dayLabel || !['MANANA', 'MAÑANA', 'TARDE', 'NOCHE'].includes(col.shift)) return;
@@ -1469,6 +1488,7 @@
         dailyRowsByDay
       };
     }
+
 
     function loadWeeklySchedule() {
       const saved = localStorage.getItem(STORAGE_KEY_SCHEDULE);
@@ -1605,6 +1625,102 @@
       });
     }
 
+function getExcelRowPalette(zoneName) {
+  const z = String(zoneName || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (z.includes('ALTA TENSION') || z.includes('ALTA_TENSION')) {
+    return {
+      rowStyle: 'background:#b91c1c;color:#ffffff;font-weight:700;',
+      zoneStyle: 'background:#991b1b;color:#ffffff;',
+      consM: 'background:#dbeafe;color:#0f172a;font-weight:800;',
+      consT: 'background:#fef3c7;color:#0f172a;font-weight:800;',
+      consN: 'background:#e0e7ff;color:#0f172a;font-weight:800;'
+    };
+  }
+  if (z === 'COORDINADOR' || z.startsWith('COORDINADOR ')) {
+    return {
+      rowStyle: 'background:#1e3a8a;color:#ffffff;font-weight:700;',
+      zoneStyle: 'background:#172554;color:#ffffff;',
+      consM: 'background:#dbeafe;color:#0f172a;font-weight:800;',
+      consT: 'background:#fef3c7;color:#0f172a;font-weight:800;',
+      consN: 'background:#e0e7ff;color:#0f172a;font-weight:800;'
+    };
+  }
+  if (z.includes('PRIMER IMPACTO AT') || z.includes('PRIMER_IMPACTO_AT')) {
+    return {
+      rowStyle: 'background:#5c4d1e;color:#ffffff;font-weight:700;',
+      zoneStyle: 'background:#453914;color:#ffffff;',
+      consM: 'background:#dbeafe;color:#0f172a;font-weight:800;',
+      consT: 'background:#fef3c7;color:#0f172a;font-weight:800;',
+      consN: 'background:#e0e7ff;color:#0f172a;font-weight:800;'
+    };
+  }
+  if (z.includes('PRIMER IMPACTO') || z.includes('PRIMER_IMPACTO')) {
+    return {
+      rowStyle: 'background:#15803d;color:#ffffff;font-weight:700;',
+      zoneStyle: 'background:#166534;color:#ffffff;',
+      consM: 'background:#dbeafe;color:#0f172a;font-weight:800;',
+      consT: 'background:#fef3c7;color:#0f172a;font-weight:800;',
+      consN: 'background:#e0e7ff;color:#0f172a;font-weight:800;'
+    };
+  }
+  return null;
+}
+
+   function fillMissingConsFromSchedule(rows = []) {
+  const skipZones = new Set([
+    'MONITOREO_SEMANA',
+    'FLEXIBLE_SEMANA',
+    'ACTUALIZACIÓN STM',
+    'ACTUALIZACION STM',
+    'SEGUIMIENTO',
+    'ACOMPAÑAMIENTO PI',
+    'ACOMPANAMIENTO PI',
+    'ACOMPAÑAMIENTO AT',
+    'ACOMPANAMIENTO AT',
+    'INTEGRADOR',
+    'APOYO BT'
+  ]);
+
+  const fallbackByShift = { morning: '', afternoon: '', night: '' };
+
+  rows.forEach(r => {
+    const zoneKey = String(r?.zone || '').trim().toUpperCase();
+    if (skipZones.has(zoneKey)) return;
+
+    ['morning', 'afternoon', 'night'].forEach(shiftKey => {
+      const c = String(r?.[shiftKey]?.cons || '').trim();
+      if (c && c !== '-' && c !== '–' && c !== '0') {
+        fallbackByShift[shiftKey] = c;
+      }
+    });
+  });
+
+  return rows.map(r => {
+    const zoneKey = String(r?.zone || '').trim().toUpperCase();
+    if (skipZones.has(zoneKey)) {
+      return {
+        ...r,
+        morning: { ...(r.morning || {}), cons: '' },
+        afternoon: { ...(r.afternoon || {}), cons: '' },
+        night: { ...(r.night || {}), cons: '' }
+      };
+    }
+
+    return {
+      ...r,
+      morning: { ...(r.morning || {}), cons: String(r?.morning?.cons || '').trim() || fallbackByShift.morning },
+      afternoon: { ...(r.afternoon || {}), cons: String(r?.afternoon?.cons || '').trim() || fallbackByShift.afternoon },
+      night: { ...(r.night || {}), cons: String(r?.night?.cons || '').trim() || fallbackByShift.night }
+    };
+  });
+}
+    
    function renderDailyScheduleFromExcel() {
       const dateInput = document.getElementById('daily-schedule-date');
       const daySelect = document.getElementById('daily-schedule-day-select');
@@ -1684,7 +1800,8 @@
           return hay.includes(searchQ);
         });
       }
-
+     rows = fillMissingConsFromSchedule(rows);
+     
       if (!rows.length) {
         container.innerHTML = `
           <div class="p-6 text-center text-xs text-slate-500">
@@ -1700,42 +1817,60 @@
 
       container.innerHTML = `
         <table class="w-full text-left border-collapse text-[11px]">
-          <thead class="sticky top-0 z-10">
-            <tr class="bg-slate-800 text-white text-[10px] uppercase tracking-wider">
-              <th class="py-2 px-2.5 border border-slate-700">HORARIO</th>
-              ${showM ? '<th class="py-2 px-2.5 border border-slate-700 bg-sky-900 text-center">MAÑANA</th><th class="py-2 px-1.5 border border-slate-700 bg-sky-950 text-center">CONS</th>' : ''}
-              ${showT ? '<th class="py-2 px-2.5 border border-slate-700 bg-amber-800 text-center">TARDE</th><th class="py-2 px-1.5 border border-slate-700 bg-amber-950 text-center">CONS</th>' : ''}
-              ${showN ? '<th class="py-2 px-2.5 border border-slate-700 bg-indigo-900 text-center">NOCHE</th>' : ''}
-            </tr>
-          </thead>
+              <thead class="sticky top-0 z-20">
+          <tr class="text-white text-[10px] uppercase tracking-wider">
+            <th class="py-2 px-2.5 border border-slate-700 bg-slate-900 sticky left-0 z-30 min-w-[210px] text-left">HORARIO</th>
+            ${showM ? `
+              <th class="py-2 px-2.5 border border-slate-700 bg-sky-900 text-center min-w-[135px]">MAÑANA</th>
+              <th class="py-2 px-1.5 border border-slate-700 bg-sky-950 text-center w-14 min-w-[54px]">CONS</th>
+            ` : ''}
+            ${showT ? `
+              <th class="py-2 px-2.5 border border-slate-700 bg-amber-800 text-center min-w-[135px]">TARDE</th>
+              <th class="py-2 px-1.5 border border-slate-700 bg-amber-950 text-center w-14 min-w-[54px]">CONS</th>
+            ` : ''}
+            ${showN ? `
+              <th class="py-2 px-2.5 border border-slate-700 bg-indigo-900 text-center min-w-[135px]">NOCHE</th>
+              <th class="py-2 px-1.5 border border-slate-700 bg-indigo-950 text-white text-center w-14 min-w-[54px]" style="background-color:#1e1b4b;color:#ffffff;">CONS</th>
+            ` : ''}
+          </tr>
+        </thead
           <tbody class="divide-y divide-slate-200 bg-white">
-            ${rows.map((r, idx) => {
-              const zebra = idx % 2 === 1 ? 'bg-slate-50/80' : 'bg-white';
-              const isRoleSummary = /^(OPERADOR|INTEGRADOR)$/i.test((r.zone || '').trim());
-              const rowClass = isRoleSummary ? 'bg-slate-200/80 font-extrabold text-slate-900' : zebra;
-              return `
-                <tr class="${rowClass} hover:bg-blue-50/60">
-                  <td class="py-1.5 px-2.5 border border-slate-200 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(r.zone || '')}</td>
-                  ${showM ? `
-                    <td class="py-1.5 px-2.5 border border-slate-200 text-slate-800 whitespace-nowrap">${escapeHtml(r.morning?.person || '—')}</td>
-                    <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-slate-700 bg-sky-50/50">${escapeHtml(r.morning?.cons || '')}</td>
-                  ` : ''}
-                  ${showT ? `
-                    <td class="py-1.5 px-2.5 border border-slate-200 text-slate-800 whitespace-nowrap">${escapeHtml(r.afternoon?.person || '—')}</td>
-                    <td class="py-1.5 px-1.5 border border-slate-200 text-center font-bold text-slate-700 bg-amber-50/50">${escapeHtml(r.afternoon?.cons || '')}</td>
-                  ` : ''}
-                  ${showN ? `
-                    <td class="py-1.5 px-2.5 border border-slate-200 text-slate-800 whitespace-nowrap">${escapeHtml(r.night?.person || '—')}</td>
-                  ` : ''}
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
+          ${rows.map((r, idx) => {
+            const palette = getExcelRowPalette(r.zone);
+            const zebraBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+            const isRoleSummary = /^(OPERADOR|INTEGRADOR)$/i.test((r.zone || '').trim());
+            const rowAttr = palette
+              ? `style="${palette.rowStyle}"`
+              : `class="${isRoleSummary ? 'bg-slate-200/80 font-extrabold text-slate-900' : 'text-slate-800'}" style="background:${zebraBg};"`;
+            const zoneAttr = palette ? `style="${palette.zoneStyle}"` : `class="bg-inherit"`;
+            const consMAttr = palette ? `style="${palette.consM}"` : `class="bg-sky-50 text-slate-700 font-bold"`;
+            const consTAttr = palette ? `style="${palette.consT}"` : `class="bg-amber-50 text-slate-700 font-bold"`;
+            const consNAttr = palette ? `style="${palette.consN}"` : `class="bg-indigo-50 text-slate-700 font-bold"`;
+
+            return `
+              <tr ${rowAttr}>
+                <td class="py-1.5 px-2.5 border border-slate-300 font-bold whitespace-nowrap sticky left-0 z-10 min-w-[200px]" ${zoneAttr}>${escapeHtml(r.zone || '')}</td>
+                ${showM ? `
+                  <td class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px]">${escapeHtml(r.morning?.person || '-')}</td>
+                  <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consMAttr}>${escapeHtml(r.morning?.cons || '')}</td>
+                ` : ''}
+                ${showT ? `
+                  <td class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px]">${escapeHtml(r.afternoon?.person || '-')}</td>
+                  <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consTAttr}>${escapeHtml(r.afternoon?.cons || '')}</td>
+                ` : ''}
+                ${showN ? `
+                  <td class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px]">${escapeHtml(r.night?.person || '-')}</td>
+                  <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consNAttr}>${escapeHtml(r.night?.cons || '')}</td>
+                ` : ''}
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
         </table>
       `;
      renderHandoff1330FromSchedule(activeDayLabel);
     }
-
+   
     function matchTarget1330Zone(zoneText) {
       const z = String(zoneText || '')
         .normalize('NFD')
