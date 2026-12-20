@@ -72,6 +72,61 @@
       background: #94a3b8;
       border-radius: 9999px;
     }
+
+    .op-match-bold {
+    font-weight: 800;
+    color: #0f172a;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+  }
+ 
+   /* Estilos del Mapa Interactivo de Consolas */
+#console-map-section .cons-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  border: 1px solid #38bdf8;
+  border-radius: 6px;
+  padding: 2px 5px;
+  min-width: 44px;
+  max-width: 78px;
+  text-align: center;
+  line-height: 1.08;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+  z-index: 10;
+}
+#console-map-section .cons-pin:hover,
+#console-map-section .cons-pin.is-active {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: #1d4ed8;
+  border-color: #bae6fd;
+  z-index: 20;
+}
+#console-map-section .cons-pin.is-empty {
+  background: rgba(100, 116, 139, 0.55);
+  border-color: #cbd5e1;
+  opacity: 0.72;
+}
+#console-map-section .pin-top {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  color: #7dd3fc;
+}
+#console-map-section .pin-name {
+  display: block;
+  font-size: 8px;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+    
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -216,6 +271,10 @@
           <button onclick="promptResetDay()" title="Limpiar registros del día" class="bg-slate-800 hover:bg-rose-600/90 text-slate-200 hover:text-white border border-slate-700 hover:border-rose-500 text-xs font-semibold px-3 py-2.5 rounded-xl flex items-center gap-1.5 transition">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span class="hidden md:inline">Nueva Jornada</span>
+          </button>
+          <button id="btn-calibrate-pins" onclick="handleCalibrateButtonClick()" type="button" title="Activar o salir del modo calibración de pines" class="bg-slate-800 hover:bg-amber-500/20 text-slate-200 hover:text-amber-200 border border-slate-700 hover:border-amber-400 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span id="btn-calibrate-pins-label">Calibrar pines</span>
           </button>
         </div>
 
@@ -1080,8 +1139,8 @@
           </div>
         </div>
         </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          
         <!-- Tarjeta Relevos 13:30 según Programación de Zonas -->
         <div id="handoff-1330-card" class="min-w-0 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3 h-full">
         <div class="flex items-center justify-between gap-2">
@@ -1118,7 +1177,7 @@
           </div>
 
           <p class="text-sm text-slate-600 leading-relaxed">
-            Por defecto, la app guarda los datos en tu navegador (<strong>Modo Local</strong>). Compartir información con los compañeros del turno de mañana y tarde, pega aquí la URL de una base de datos gratuita de <strong>Firebase Realtime Database que te comparte el administrador</strong>:
+            Por defecto, la app guarda los datos en tu navegador (<strong>Modo Local</strong>). Para compartir información con los compañeros del turno de mañana y tarde, pega aquí la URL de una base de datos gratuita de <strong>Firebase Realtime Database que te comparte el administrador</strong>:
           </p>
 
           <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
@@ -1144,6 +1203,52 @@
           </div>
         </div>
         </div>
+
+        <!-- Plano Interactivo de Consolas (Solo Programación de Zonas) -->
+        <div id="console-map-section" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                Mapa de Consolas por Zonas (1–18)
+              </h3>
+              <p class="text-[11px] text-slate-500">
+                Iniciales y nombre según el día y turno activos (sin lecturas extra a Firebase).
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label for="map-shift-select" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                Turno
+              </label>
+              <select
+                id="map-shift-select"
+                onchange="renderConsoleMapFromSchedule()"
+                class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="morning">Mañana</option>
+                <option value="afternoon">Tarde</option>
+                <option value="night">Noche</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="relative w-full max-h-[300px] overflow-hidden rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center">
+            <div id="console-map-canvas" class="relative inline-block max-w-full">
+              <img
+                src="CONSOLAS_CC1.jpeg"
+                alt="Distribución de consolas del Control Center"
+                class="max-h-[300px] w-auto max-w-full object-contain block select-none opacity-35 grayscale contrast-75"
+              />
+              <div id="console-map-pins" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <div id="console-map-detail" class="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+            Toca o haz clic en una consola (1–18) para ver su zona y los operadores de Mañana, Tarde y Noche.
+          </div>
+        </div>
+    </section>
+      
+      
         </section>
         </main>
 
@@ -1604,7 +1709,29 @@
       clearBtn?.classList.remove('hidden');
       summary.innerHTML = `Hoja <strong>${escapeHtml(state.weeklySchedule.sheetName)}</strong> · Día detectado: <strong>${escapeHtml(activeDay)}</strong>.`;
     }
-
+    function sanitizeForRtdb(value, fallbackPrefix = 'k') {
+    if (value === null || value === undefined) return null;
+    if (typeof value === 'number' && !Number.isFinite(value)) return null;
+    if (value instanceof Date) return value.toISOString();
+    if (Array.isArray(value)) {
+    return value.map((item, i) => sanitizeForRtdb(item, `${fallbackPrefix}_${i}`));
+  }
+    if (typeof value === 'object') {
+    const out = {};
+    let idx = 0;
+    for (const [rawKey, rawVal] of Object.entries(value)) {
+      const normalized = String(rawKey ?? '')
+        .replace(/[.$#[\]/]/g, '_')
+        .trim();
+      const key = normalized || `${fallbackPrefix}_${idx}`;
+      idx += 1;
+      out[key] = sanitizeForRtdb(rawVal, key);
+    }
+    return out;
+  }
+  return value;
+}
+  
     function setupWeeklyScheduleUploader() {
       const input = document.getElementById('weekly-schedule-file');
       if (!input) return;
@@ -1619,10 +1746,11 @@
           const baseUrl = normalizeFirebaseUrl(state.firebaseUrl);
           if (baseUrl) {
             try {
+              const safeSchedule = sanitizeForRtdb(parsed);
               const res = await fetch(`${baseUrl}/cc_parking_weekly_schedule.json`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(parsed)
+                body: JSON.stringify(safeSchedule)
               });
               if (!res.ok) throw new Error('Error al guardar en Firebase');
               updateSyncUI(true, 'Sincronizado');
@@ -1733,6 +1861,27 @@ function getExcelRowPalette(zoneName) {
       night: { ...(r.night || {}), cons: String(r?.night?.cons || '').trim() || fallbackByShift.night }
     };
   });
+}
+
+    function normalizeOpSearchText(text) {
+    return String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+  function formatOperatorCellHtml(personName, filterQuery) {
+  const raw = String(personName ?? '').trim();
+  const safe = typeof escapeHtml === 'function' ? escapeHtml(raw || '-') : (raw || '-');
+  if (!raw || raw === '-' || raw === '—' || raw === '–') return safe;
+
+  const q = normalizeOpSearchText(filterQuery);
+  if (!q) return safe;
+
+  return normalizeOpSearchText(raw).includes(q)
+    ? `<span class="op-match-bold">${safe}</span>`
+    : safe;
 }
     
    function renderDailyScheduleFromExcel() {
@@ -1895,9 +2044,9 @@ function getExcelRowPalette(zoneName) {
                     ${matches.map(r => `
                       <tr>
                         <td class="py-1.5 px-2.5 font-semibold text-slate-800">${escapeHtml(r.zone)}</td>
-                        ${sM ? `<td class="py-1.5 px-2">${escapeHtml(r.morning?.person || '-')}</td><td class="py-1.5 px-1.5 text-center tabular-nums">${escapeHtml(r.morning?.cons || '')}</td>` : ''}
-                        ${sT ? `<td class="py-1.5 px-2">${escapeHtml(r.afternoon?.person || '-')}</td><td class="py-1.5 px-1.5 text-center tabular-nums">${escapeHtml(r.afternoon?.cons || '')}</td>` : ''}
-                        ${sN ? `<td class="py-1.5 px-2">${escapeHtml(r.night?.person || '-')}</td><td class="py-1.5 px-1.5 text-center tabular-nums">${escapeHtml(r.night?.cons || '')}</td>` : ''}
+                       ${sM ? `<td class="py-1.5 px-2">${formatOperatorCellHtml(r.morning?.person || '-', searchQ)}</td><td class="py-1.5 px-1.5 text-center tabular-nums">${escapeHtml(r.morning?.cons || '')}</td>` : ''}
+                      ${sT ? `<td class="py-1.5 px-2">${formatOperatorCellHtml(r.afternoon?.person || '-', searchQ)}</td><td class="py-1.5 px-1.5 text-center tabular-nums">${escapeHtml(r.afternoon?.cons || '')}</td>` : ''}
+                      ${sN ? `<td class="py-1.5 px-2">${formatOperatorCellHtml(r.night?.person || '-', searchQ)}</td><td class="py-1.5 px-1.5 text-center tabular-nums">${escapeHtml(r.night?.cons || '')}</td>` : ''}
                       </tr>
                     `).join('')}
                   </tbody>
@@ -1996,6 +2145,8 @@ function getExcelRowPalette(zoneName) {
         </tbody>
         </table>
       `;
+      window.__lastDailyRows = rows;
+      renderConsoleMapFromSchedule(rows);
      renderHandoff1330FromSchedule(activeDayLabel);
     }
    
@@ -4048,6 +4199,367 @@ function startFirebasePolling() {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
     }
+  
+ const OPERATOR_INITIALS = {
+  'OSCAR BULLA': 'OB', 'NESTOR GARCIA': 'NJG', 'MANUEL ABRIL': 'MA',
+  'LEONARDO SANCHEZ': 'LS', 'PABLO MUÑOZ': 'PM', 'GERMAN FIGUEROA': 'GF',
+  'LUIS FERNEY BLANCO': 'LFB', 'LUIS BLANCO': 'LFB', 'LINA PEÑA': 'LMP',
+  'NESTOR LOZANO': 'NDL', 'YEISON TORO': 'YT', 'DARVIS CARDONA': 'DC',
+  'DEYVID CASTILLO': 'DHC', 'EDWIND SANCHEZ': 'ES', 'JULIAN CADAUID': 'JCR',
+  'JEISON SIERRA': 'JS', 'DANIEL HERNANDEZ': 'DHB', 'ANDRES ESCOBAR': 'JAE',
+  'JHON GUEVARA': 'JJG', 'SEBASTIAN RODAS': 'SRO',
+  'DIEGO GUZMAN': 'DG', 'CESAR PABON': 'CAP', 'FREDY BOHORQUEZ': 'FBR',
+  'GIOVANI SUAREZ': 'GSB', 'JULIO PACHON': 'JAP', 'YECID BELTRAN': 'YBP',
+  'JHON ESQUIVEL': 'JES', 'GERMAN HERNANDEZ': 'GH', 'ERIKA VANEGAS': 'KVG',
+  'HERNAN GALLEGO': 'HG', 'CRISTIAN MORENO': 'CMC', 'BISMARK FLOREZ': 'BK',
+  'EDWIN RODRIGUEZ': 'EMR', 'JUAN GARZON': 'JEG', 'LUIS CAGUA': 'LAC',
+  'MAGDA GARCIA': 'MGT', 'MARCO MERCHAN': 'MM', 'CARLOS BARRIOS': 'CBD',
+  'HANIER DAVILA': 'HD', 'ARNOL CHAVEZ': 'ARN', 'JUAN HENAO': 'JLH',
+  'CARLOS DUQUE': 'CED', 'CAMILO MOYA': 'CMG', 'MAIKOL LINARES': 'MLR',
+  'CAROLINA GARCIA': 'CG', 'LAURA ROMERO': 'LRM', 'PAULA RAMIREZ': 'MPR',
+  'FELIPE MARTINEZ': 'JFM'
+};
+
+const CONSOLE_ZONES_MAP = {
+  1:  { top: 73,   left: 62.6, zone: 'OPERADOR FLEXIBLE' },
+  2:  { top: 60.1, left: 64.4, zone: 'INTEGRADOR' },
+  3:  { top: 40,   left: 61.9, zone: 'RURAL-ORI-NORTE' },
+  4:  { top: 82,   left: 73,   zone: 'RURAL-ORI-SUR' },
+  5:  { top: 69,   left: 74,   zone: 'MAGDALENA' },
+  6:  { top: 56,   left: 74,   zone: 'PRIMER IMPACTO AT' },
+  7:  { top: 43,   left: 73,   zone: 'PRIMER IMPACTO' },
+  8:  { top: 81.7, left: 81.6, zone: 'RURAL-OCCI-SUR' },
+  9:  { top: 62.8, left: 85.3, zone: 'RURAL-OCCI-NORTE' },
+  10: { top: 54,   left: 85.9, zone: 'COORDINADOR' },
+  11: { top: 34.6, left: 81.6, zone: 'ALTA TENSIÓN' },
+  12: { top: 35.2, left: 92.2, zone: 'METRO-NOR-ORI' },
+  13: { top: 18,   left: 84.3, zone: 'METRO-NOR-OCCI' },
+  14: { top: 11.5, left: 58.5, zone: 'METRO-CEN-OCCI' },
+  15: { top: 11.8, left: 69.3, zone: 'METRO-CEN-ORI' },
+  16: { top: 46.7, left: 24.2, zone: 'INTEGRADOR DE SEGUIMIENTO' },
+  17: { top: 36.3, left: 27.7, zone: 'METRO-SUR-ORI' },
+  18: { top: 42.6, left: 36.2, zone: 'METRO-SUR-OCCI' }
+};
+
+const CALIB_PIN_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+const CALIB_PIN_SESSION = 'cc_calib_pin_ok_v1';
+let calibrationModeActive = false;
+let calibrationDragBound = false;
+
+async function hashPinSha256(pin) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function isCalibrationUnlocked() {
+  return sessionStorage.getItem(CALIB_PIN_SESSION) === '1';
+}
+
+function exportConsoleZonesMap() {
+  const output = `const CONSOLE_ZONES_MAP = ${JSON.stringify(CONSOLE_ZONES_MAP, null, 2)};`;
+  console.log(output);
+  navigator.clipboard?.writeText(output).catch(() => {});
+  alert('Coordenadas copiadas al portapapeles (y mostradas en Console).');
+}
+
+function enableConsolePinDragging() {
+  const mapEl =
+    document.getElementById('console-map-pins')?.parentElement ||
+    document.querySelector('#console-map-container, .console-map-container, [data-console-map]') ||
+    document.querySelector('img[src*="CONSOLAS_CC1_2"]')?.parentElement;
+  if (!mapEl) return;
+
+  if (!calibrationDragBound) {
+    let activePin = null;
+    let activeId = null;
+
+    mapEl.addEventListener('pointerdown', (e) => {
+      if (!calibrationModeActive || !isCalibrationUnlocked()) return;
+      const pin = e.target.closest('[data-console], [data-pin], .console-pin');
+      if (!pin || !mapEl.contains(pin)) return;
+
+      activePin = pin;
+      activeId = String(pin.dataset.console || pin.dataset.pin || '').trim();
+      if (!activeId || !CONSOLE_ZONES_MAP[activeId]) return;
+
+      e.preventDefault();
+      pin.setPointerCapture?.(e.pointerId);
+    });
+
+    mapEl.addEventListener('pointermove', (e) => {
+      if (!activePin || !activeId || !calibrationModeActive) return;
+      const rect = mapEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const left = Math.min(100, Math.max(0, Number((((e.clientX - rect.left) / rect.width) * 100).toFixed(1))));
+      const top = Math.min(100, Math.max(0, Number((((e.clientY - rect.top) / rect.height) * 100).toFixed(1))));
+
+      CONSOLE_ZONES_MAP[activeId].left = left;
+      CONSOLE_ZONES_MAP[activeId].top = top;
+      activePin.style.left = `${left}%`;
+      activePin.style.top = `${top}%`;
+    });
+
+    const releasePin = () => {
+      if (!activePin) return;
+      activePin = null;
+      activeId = null;
+    };
+
+    mapEl.addEventListener('pointerup', releasePin);
+    mapEl.addEventListener('pointercancel', releasePin);
+    calibrationDragBound = true;
+  }
+}
+
+function setCalibrationState(active) {
+  calibrationModeActive = active;
+  const btn = document.getElementById('btn-calibrate-pins');
+  const label = document.getElementById('btn-calibrate-pins-label');
+  document.body.classList.toggle('calib-mode-active', active);
+
+  if (btn) {
+    btn.classList.toggle('ring-2', active);
+    btn.classList.toggle('ring-amber-400', active);
+    btn.classList.toggle('text-amber-200', active);
+  }
+  if (label) {
+    label.textContent = active ? 'Guardar y salir' : 'Calibrar pines';
+  }
+
+  if (active) {
+    enableConsolePinDragging();
+  }
+}
+
+async function handleCalibrateButtonClick() {
+  const legacyBtn = document.getElementById('btn-floating-calibrate-legacy');
+  const label = document.getElementById('btn-calibrate-pins-label');
+  const btn = document.getElementById('btn-calibrate-pins');
+
+  if (!legacyBtn) {
+    showToast?.('No se encontró el motor de calibración.', 'error');
+    return;
+  }
+
+  const isOpen = legacyBtn.textContent.trim() === 'Copiar JSON y salir';
+
+  if (!isOpen && !isCalibrationUnlocked()) {
+    const pin = window.prompt('Ingresa el PIN para calibrar pines:');
+    if (!pin) return;
+    const digest = await hashPinSha256(pin.trim());
+    if (digest !== CALIB_PIN_HASH) {
+      showToast?.('PIN incorrecto.', 'error');
+      return;
+    }
+    sessionStorage.setItem(CALIB_PIN_SESSION, '1');
+  }
+
+  legacyBtn.click();
+
+  const active = legacyBtn.textContent.trim() === 'Copiar JSON y salir';
+  calibrationModeActive = active;
+  document.body.classList.toggle('calib-mode-active', active);
+
+  if (btn) {
+    btn.classList.toggle('ring-2', active);
+    btn.classList.toggle('ring-amber-400', active);
+    btn.classList.toggle('text-amber-200', active);
+  }
+  if (label) {
+    label.textContent = active ? 'Guardar y salir' : 'Calibrar pines';
+  }
+}
+    
+function getOperatorInitials(name) {
+  const key = normalizePersonKey(name);
+  if (!key || key === '-' || key === '\u2013' || key === '\u2014') return '--';
+  if (OPERATOR_INITIALS[key]) return OPERATOR_INITIALS[key];
+  return key.split(' ').slice(0, 3).map(p => p[0]).join('');
+}
+
+function formatCompactOperatorName(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length || parts[0] === '-' || parts[0] === '\u2013' || parts[0] === '\u2014') return 'Libre'; 
+  return parts.length >= 2 ? `${parts[0]} ${parts[1][0]}.` : parts[0];
+}
+
+function parseConsoleNumbers(rawCons) {
+  return String(rawCons || '')
+    .split(/[,/;&-]+/)
+    .map(tok => parseInt(tok.replace(/\D+/g, ''), 10))
+    .filter(n => Number.isInteger(n) && n >= 1 && n <= 18);
+}
+
+function renderConsoleMapFromSchedule(rowsArg) {
+  const pinsEl = document.getElementById('console-map-pins');
+  if (!pinsEl) return;
+
+  const shiftKey = document.getElementById('map-shift-select')?.value || 'morning';
+  const rows = Array.isArray(rowsArg) ? rowsArg : (window.__lastDailyRows || []);
+  const byCons = {};
+
+  rows.forEach(row => {
+    [['morning', row.morning], ['afternoon', row.afternoon], ['night', row.night]].forEach(([slot, data]) => {
+      const person = String(data?.person || '').trim();
+      if (!person || person === '-' || person === '\u2013' || person === '\u2014') return;
+      parseConsoleNumbers(data?.cons).forEach(consNum => {
+        byCons[consNum] = {
+          ...(byCons[consNum] || {}),
+          zone: row.zone || CONSOLE_ZONES_MAP[consNum]?.zone || '',
+          [slot]: person
+        };
+      });
+    });
+  });
+
+  window.__lastConsoleByNum = byCons;
+
+  pinsEl.innerHTML = Object.entries(CONSOLE_ZONES_MAP).map(([num, cfg]) => {
+    const info = byCons[num] || {};
+    const person = info[shiftKey] || '';
+    const initials = getOperatorInitials(person);
+    const shortName = formatCompactOperatorName(person);
+    const stateCls = person ? 'is-assigned' : 'is-empty';
+
+    return `
+      <button
+        type="button"
+        class="cons-pin ${stateCls}"
+        data-cons-pin="${num}"
+        style="top: ${cfg.top}%; left: ${cfg.left}%;"
+        onclick="showConsoleDetail(${num})"
+        title="Consola ${num} · ${escapeHtml(info.zone || cfg.zone)}: ${escapeHtml(person || 'Sin asignar')}"
+      >
+        <span class="pin-top">C${num} · ${escapeHtml(initials)}</span>
+        <span class="pin-name">${escapeHtml(shortName)}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function showConsoleDetail(consNum) {
+  const detailEl = document.getElementById('console-map-detail');
+  const cfg = CONSOLE_ZONES_MAP[consNum];
+  const info = (window.__lastConsoleByNum || {})[consNum] || {};
+  if (!detailEl || !cfg) return;
+
+  document.querySelectorAll('#console-map-section .cons-pin').forEach(btn => {
+    btn.classList.toggle('is-active', Number(btn.dataset.consPin) === Number(consNum));
+  });
+
+  const fmt = p => p ? `${escapeHtml(p)} (${escapeHtml(getOperatorInitials(p))})` : 'Sin asignar';
+  detailEl.innerHTML = `
+    <strong class="text-slate-900">Consola ${consNum} · ${escapeHtml(info.zone || cfg.zone)}</strong> —
+    <b>Mañana:</b> ${fmt(info.morning)} ·
+    <b>Tarde:</b> ${fmt(info.afternoon)} ·
+    <b>Noche:</b> ${fmt(info.night)}
+  `;
+} 
+    (function fixConsolePinDrag() {
+  const canvas = document.getElementById('console-map-canvas');
+  const pinsWrap = document.getElementById('console-map-pins');
+  if (!canvas || !pinsWrap || typeof CONSOLE_ZONES_MAP === 'undefined') return;
+
+  let calibrating = false;
+  let draggingPin = null;
+  let dragNum = null;
+
+const btn = document.createElement('button');
+btn.id = 'btn-floating-calibrate-legacy';
+btn.type = 'button';
+btn.textContent = 'Calibrar pines';
+btn.style.cssText =
+  'position:fixed;bottom:16px;right:16px;z-index:9999;padding:8px 12px;border-radius:8px;' +
+  'background:#0f172a;color:#fff;font-size:12px;font-weight:700;border:1px solid #38bdf8;cursor:pointer;display:none;';
+document.body.appendChild(btn);
+
+  // Evita que renderConsoleMapFromSchedule pise las posiciones mientras arrastras
+  const origRender = window.renderConsoleMapFromSchedule;
+  if (typeof origRender === 'function') {
+    window.renderConsoleMapFromSchedule = function (...args) {
+      const res = origRender.apply(this, args);
+      if (calibrating) markCalibratingPins();
+      return res;
+    };
+  }
+
+  function markCalibratingPins() {
+    pinsWrap.querySelectorAll('.cons-pin').forEach((p) => {
+      p.dataset.origOnclick = p.dataset.origOnclick || p.getAttribute('onclick') || '';
+      p.removeAttribute('onclick');
+      p.style.outline = '2px dashed #f59e0b';
+      p.style.touchAction = 'none';
+    });
+  }
+
+  function restorePins() {
+    pinsWrap.querySelectorAll('.cons-pin').forEach((p) => {
+      if (p.dataset.origOnclick) p.setAttribute('onclick', p.dataset.origOnclick);
+      p.style.outline = '';
+      p.style.touchAction = '';
+    });
+  }
+
+  btn.addEventListener('click', () => {
+    calibrating = !calibrating;
+    btn.textContent = calibrating ? 'Copiar JSON y salir' : 'Calibrar pines';
+    btn.style.background = calibrating ? '#0284c7' : '#0f172a';
+
+    if (calibrating) {
+      markCalibratingPins();
+    } else {
+      restorePins();
+      const out = {};
+      Object.keys(CONSOLE_ZONES_MAP)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .forEach((k) => {
+          const cfg = CONSOLE_ZONES_MAP[k];
+          out[k] = {
+            top: Number(Number(cfg.top).toFixed(1)),
+            left: Number(Number(cfg.left).toFixed(1)),
+            zone: cfg.zone
+          };
+        });
+      const snippet = 'const CONSOLE_ZONES_MAP = ' + JSON.stringify(out, null, 2) + ';';
+      navigator.clipboard?.writeText(snippet).catch(() => {});
+      console.log(snippet);
+      alert('Coordenadas copiadas al portapapeles (y mostradas en Console).');
+    }
+  });
+
+  pinsWrap.addEventListener('pointerdown', (e) => {
+    if (!calibrating) return;
+    const pin = e.target.closest('.cons-pin');
+    if (!pin) return;
+    e.preventDefault();
+    e.stopPropagation();
+    draggingPin = pin;
+    dragNum = Number(pin.dataset.consPin);
+    pin.setPointerCapture(e.pointerId);
+  });
+
+  pinsWrap.addEventListener('pointermove', (e) => {
+    if (!calibrating || !draggingPin || !dragNum) return;
+    const rect = canvas.getBoundingClientRect();
+    const left = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const top = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+
+    draggingPin.style.left = left.toFixed(1) + '%';
+    draggingPin.style.top = top.toFixed(1) + '%';
+    if (CONSOLE_ZONES_MAP[dragNum]) {
+      CONSOLE_ZONES_MAP[dragNum].left = left;
+      CONSOLE_ZONES_MAP[dragNum].top = top;
+    }
+  });
+
+  pinsWrap.addEventListener('pointerup', () => {
+    draggingPin = null;
+    dragNum = null;
+  });
+})();
+
   </script>
 </body>
 </html>
