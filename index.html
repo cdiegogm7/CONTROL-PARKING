@@ -2297,6 +2297,13 @@ function getExcelRowPalette(zoneName) {
       setupWeeklyScheduleUploader();
       renderScheduleStatus();
       renderAll();
+      const dailyDateInput = document.getElementById('daily-schedule-date');
+      if (dailyDateInput && !dailyDateInput.value) {
+        dailyDateInput.value = getTodayDateKey();
+      }
+      if (typeof renderDailyScheduleFromExcel === 'function') {
+        renderDailyScheduleFromExcel();
+      }
       if (state.firebaseUrl) {
         startFirebasePolling();
       }
@@ -2762,6 +2769,13 @@ function startFirebasePolling() {
       if (typeof renderAll === 'function') {
         renderAll();
       }
+      const dailyDateInput = document.getElementById('daily-schedule-date');
+      if (dailyDateInput) {
+        dailyDateInput.value = todayBogota;
+      }
+      if (typeof renderDailyScheduleFromExcel === 'function') {
+        renderDailyScheduleFromExcel();
+      }
       if (typeof showToast === 'function') {
         showToast('Nueva jornada iniciada automáticamente (hora Colombia).', 'info');
       }
@@ -2820,6 +2834,13 @@ function startFirebasePolling() {
       if (activeBtn) {
         activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
         activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+      }
+       if (tabName === 'sync' && typeof renderDailyScheduleFromExcel === 'function') {
+        const dailyDateInput = document.getElementById('daily-schedule-date');
+        if (dailyDateInput && !dailyDateInput.value) {
+          dailyDateInput.value = getTodayDateKey();
+        }
+        renderDailyScheduleFromExcel();
       }
       lucide.createIcons();
     }
@@ -4226,15 +4247,15 @@ function startFirebasePolling() {
   'OSCAR BULLA': 'OB', 'NESTOR GARCIA': 'NJG', 'MANUEL ABRIL': 'MA',
   'LEONARDO SANCHEZ': 'LS', 'PABLO MUÑOZ': 'PM', 'GERMAN FIGUEROA': 'GF',
   'LUIS FERNEY BLANCO': 'LFB', 'LUIS BLANCO': 'LFB', 'LINA PEÑA': 'LMP',
-  'NESTOR LOZANO': 'NDL', 'YEISON TORO': 'YT', 'DARVIS CARDONA': 'DC',
-  'DEYVID CASTILLO': 'DHC', 'EDWIND SANCHEZ': 'ES', 'JULIAN CADAUID': 'JCR',
+  'NESTOR LOZANO': 'NDL', 'YEISON TORO': 'YT', 'DARVIS CARDONA': 'DHC',
+  'DEYVID CASTILLO': 'DC', 'EDWIND SANCHEZ': 'ESV', 'JULIAN CADAUID': 'JCR',
   'JEISON SIERRA': 'JS', 'DANIEL HERNANDEZ': 'DHB', 'ANDRES ESCOBAR': 'JAE',
   'JHON GUEVARA': 'JJG', 'SEBASTIAN RODAS': 'SRO',
   'DIEGO GUZMAN': 'DG', 'CESAR PABON': 'CAP', 'FREDY BOHORQUEZ': 'FBR',
   'GIOVANI SUAREZ': 'GSB', 'JULIO PACHON': 'JAP', 'YECID BELTRAN': 'YBP',
-  'JHON ESQUIVEL': 'JES', 'GERMAN HERNANDEZ': 'GH', 'ERIKA VANEGAS': 'KVG',
+  'JHON ESQUIVEL': 'JEG', 'GERMAN HERNANDEZ': 'GH', 'ERIKA VANEGAS': 'KVG',
   'HERNAN GALLEGO': 'HG', 'CRISTIAN MORENO': 'CMC', 'BISMARK FLOREZ': 'BK',
-  'EDWIN RODRIGUEZ': 'EMR', 'JUAN GARZON': 'JEG', 'LUIS CAGUA': 'LAC',
+  'EDWIN RODRIGUEZ': 'EMR', 'JUAN GARZON': 'SGZ', 'LUIS CAGUA': 'LAC',
   'MAGDA GARCIA': 'MGT', 'MARCO MERCHAN': 'MM', 'CARLOS BARRIOS': 'CBD',
   'HANIER DAVILA': 'HD', 'ARNOL CHAVEZ': 'ARN', 'JUAN HENAO': 'JLH',
   'CARLOS DUQUE': 'CED', 'CAMILO MOYA': 'CMG', 'MAIKOL LINARES': 'MLR',
@@ -4335,6 +4356,7 @@ function enableConsolePinDragging() {
 }
 
 function setCalibrationState(active) {
+  window.isCalibrating = Boolean(active);
   calibrationModeActive = active;
   const btn = document.getElementById('btn-calibrate-pins');
   const label = document.getElementById('btn-calibrate-pins-label');
@@ -4381,6 +4403,7 @@ async function handleCalibrateButtonClick() {
 
   const active = legacyBtn.textContent.trim() === 'Copiar JSON y salir';
   calibrationModeActive = active;
+  window.isCalibrating = active;
   document.body.classList.toggle('calib-mode-active', active);
 
   if (btn) {
@@ -4391,6 +4414,9 @@ async function handleCalibrateButtonClick() {
   if (label) {
     label.textContent = active ? 'Guardar y salir' : 'Calibrar pines';
   }
+  if (!active && typeof renderConsoleMapFromSchedule === 'function') {
+  renderConsoleMapFromSchedule();
+}
 }
     
 function getOperatorInitials(name) {
@@ -4529,7 +4555,9 @@ function renderConsoleMapFromSchedule(rowsArg) {
   const selectedDayLabel = document.getElementById('daily-schedule-day-select')?.value || '';
   const isCalibratingActive = Boolean(
     window.isCalibrating ||
-    document.body.classList.contains('is-calibrating')
+    calibrationModeActive ||
+    document.body.classList.contains('is-calibrating') ||
+    document.body.classList.contains('calib-mode-active')
   );
 
   if (isWeekendDate(selectedDate, selectedDayLabel) && !isCalibratingActive) {
@@ -4684,6 +4712,8 @@ document.body.appendChild(btn);
 
   btn.addEventListener('click', () => {
     calibrating = !calibrating;
+    window.isCalibrating = calibrating;
+    document.body.classList.toggle('calib-mode-active', calibrating);
     btn.textContent = calibrating ? 'Copiar JSON y salir' : 'Calibrar pines';
     btn.style.background = calibrating ? '#0284c7' : '#0f172a';
 
@@ -4707,6 +4737,9 @@ document.body.appendChild(btn);
       navigator.clipboard?.writeText(snippet).catch(() => {});
       console.log(snippet);
       alert('Coordenadas copiadas al portapapeles (y mostradas en Console).');
+      if (typeof renderConsoleMapFromSchedule === 'function') {
+        renderConsoleMapFromSchedule();
+      }
     }
   });
 
