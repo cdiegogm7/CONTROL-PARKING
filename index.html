@@ -147,7 +147,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-    
+ .tv-compact-table table {
+  font-size: 10px;
+  line-height: 1.05;
+}
+.tv-compact-table th,
+.tv-compact-table td {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+.tv-compact-table .overflow-x-auto,
+.tv-compact-table [class*="max-h-"] {
+  max-height: none !important;
+  overflow-y: visible !important;
+}
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1137,6 +1152,31 @@
         <option value="DAY">Solo fecha seleccionada</option>
       </select>
     </div>
+   <div>
+  <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">
+    Vista / Relevo 06:00
+  </span>
+  <div class="inline-flex flex-wrap items-center gap-4 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 w-fit">
+    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        id="toggle-prev-night-col"
+        onchange="if (typeof renderDailyScheduleFromExcel === 'function') renderDailyScheduleFromExcel();"
+        class="rounded border-slate-300 text-indigo-950 focus:ring-indigo-950"
+      />
+      <span>Noche día anterior</span>
+    </label>
+    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        id="tv-mode-toggle"
+        onchange="if (typeof toggleTvScheduleMode === 'function') toggleTvScheduleMode(this.checked);"
+        class="rounded border-slate-300 text-indigo-950 focus:ring-indigo-950"
+      />
+      <span>Modo TV</span>
+    </label>
+  </div>
+  </div>
   </div>
 
 
@@ -2180,11 +2220,33 @@ function getExcelRowPalette(zoneName) {
       const showT = (shiftFilter === 'ALL' || shiftFilter === 'TARDE') && hasAfternoonData;
       const showN = shiftFilter === 'ALL' || shiftFilter === 'NOCHE';
 
+     const showPrevNightCol = Boolean(document.getElementById('toggle-prev-night-col')?.checked);
+     const prevDayLabel = showPrevNightCol && typeof getPreviousScheduleDayLabel === 'function'
+      ? getPreviousScheduleDayLabel(activeDayLabel)
+      : '';
+    const prevRows = prevDayLabel && Array.isArray(sourceMap[prevDayLabel]) ? sourceMap[prevDayLabel] : [];
+    const prevNightByZone = new Map();
+
+      prevRows.forEach(p => {
+    const zoneKey = String(p?.zone || '').trim().toUpperCase();
+    const nightPerson = String(p?.night?.person || '').trim();
+          if (zoneKey && nightPerson && nightPerson !== '-') {
+          prevNightByZone.set(zoneKey, nightPerson);
+        }
+    });
+
+     const displayRows = applyDayOverrides(rows, getSelectedScheduleDateKey());
+
       container.innerHTML = `
         <table class="w-full text-left border-collapse text-[11px]">
               <thead class="sticky top-0 z-20">
           <tr class="text-white text-[10px] uppercase tracking-wider">
-            <th class="py-2 px-2.5 border border-slate-700 bg-slate-900 sticky left-0 z-30 min-w-[210px] text-left">HORARIO</th>
+            ${showPrevNightCol ? `
+            <th class="py-2 px-2.5 border border-slate-700 text-white whitespace-nowrap sticky left-0 z-30 min-w-[145px] text-left" style="background-color:#1e1b4b;color:#ffffff;">
+            NOCHE (${escapeHtml(prevDayLabel || 'ANT.')})
+            </th>
+            ` : ''}
+            <th class="py-2 px-2.5 border border-slate-700 bg-slate-900 ${showPrevNightCol ? 'sticky left-[145px] z-30' : 'sticky left-0 z-30'} min-w-[210px] text-left">HORARIO</th>
             ${showM ? `
               <th class="py-2 px-2.5 border border-slate-700 bg-sky-900 text-center min-w-[135px]">MAÑANA</th>
               <th class="py-2 px-1.5 border border-slate-700 bg-sky-950 text-center w-14 min-w-[54px]">CONS</th>
@@ -2200,33 +2262,58 @@ function getExcelRowPalette(zoneName) {
           </tr>
         </thead
           <tbody class="divide-y divide-slate-200 bg-white">
-          ${rows.map((r, idx) => {
+          ${displayRows.map((r, idx) => {
             const palette = getExcelRowPalette(r.zone);
             const zebraBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
             const isRoleSummary = /^(OPERADOR|INTEGRADOR)$/i.test((r.zone || '').trim());
             const rowAttr = palette
               ? `style="${palette.rowStyle}"`
               : `class="${isRoleSummary ? 'bg-slate-200/80 font-extrabold text-slate-900' : 'text-slate-800'}" style="background:${zebraBg};"`;
-            const zoneAttr = palette ? `style="${palette.zoneStyle}"` : `class="bg-inherit"`;
+            const zoneAttr = palette ? `style="${palette.zoneStyle}"` : 'class="bg-white"';
             const consMAttr = palette ? `style="${palette.consM}"` : `class="bg-sky-50 text-slate-700 font-bold"`;
             const consTAttr = palette ? `style="${palette.consT}"` : `class="bg-amber-50 text-slate-700 font-bold"`;
             const consNAttr = palette ? `style="${palette.consN}"` : `class="bg-indigo-50 text-slate-700 font-bold"`;
 
             return `
               <tr ${rowAttr}>
-                <td class="py-1.5 px-2.5 border border-slate-300 font-bold whitespace-nowrap sticky left-0 z-10 min-w-[200px]" ${zoneAttr}>${escapeHtml(r.zone || '')}</td>
-                ${showM ? `
-                  <td class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px]">${escapeHtml(r.morning?.person || '-')}</td>
-                  <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consMAttr}>${escapeHtml(r.morning?.cons || '')}</td>
-                ` : ''}
-                ${showT ? `
-                  <td class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px]">${escapeHtml(r.afternoon?.person || '-')}</td>
-                  <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consTAttr}>${escapeHtml(r.afternoon?.cons || '')}</td>
-                ` : ''}
-                ${showN ? `
-                  <td class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px]">${escapeHtml(r.night?.person || '-')}</td>
-                  <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consNAttr}>${escapeHtml(r.night?.cons || '')}</td>
-                ` : ''}
+               ${showPrevNightCol ? (() => {
+                  const zoneKey = String(r?.zone || '').trim().toUpperCase();
+                  const prevNightPerson = prevNightByZone.get(zoneKey) || '-';
+
+                  const specialBg =
+                  zoneKey.includes('ALTA TENSION') ? '#991b1b' :
+                  zoneKey.includes('COORDINADOR') ? '#1e3a8a' :
+                  zoneKey === 'PRIMER IMPACTO' ? '#166534' :
+                  zoneKey.includes('PRIMER IMPACTO AT') ? '#5c4d16' :
+                  '';
+
+                  const fallbackBg = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+                  const isSpecial = Boolean(specialBg);
+                  const bgCss = isSpecial ? specialBg : fallbackBg;
+                 const textCss = isSpecial ? '#ffffff' : '#0f172a';
+
+                 return `
+                  <td
+                  class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[145px] sticky left-0 z-20 font-semibold"
+                  style="background-color:${bgCss};color:${textCss};"
+                   >
+                  ${escapeHtml(prevNightPerson)}
+                  </td>
+                  `;
+                })() : ''}
+            <td class="py-1.5 px-2.5 border border-slate-300 font-bold whitespace-nowrap ${showPrevNightCol ? 'sticky left-[145px] z-10' : 'sticky left-0 z-10'} min-w-[200px]" ${zoneAttr}>${escapeHtml(r.zone || '')}</td>
+              ${showM ? `
+            <td data-editable-op="1" data-zone="${escapeHtml(r.zone || '')}" data-shift="MAÑANA" data-current-person="${escapeHtml(r.morning?.person || '-')}" title="Clic para cambiar operador" class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px] cursor-pointer hover:bg-amber-50">${escapeHtml(r.morning?.person || '-')}</td>
+            <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consMAttr}>${escapeHtml(r.morning?.cons || '')}</td>
+          ` : ''}
+          ${showT ? `
+            <td data-editable-op="1" data-zone="${escapeHtml(r.zone || '')}" data-shift="TARDE" data-current-person="${escapeHtml(r.afternoon?.person || '-')}" title="Clic para cambiar operador" class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px] cursor-pointer hover:bg-amber-50">${escapeHtml(r.afternoon?.person || '-')}</td>
+            <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consTAttr}>${escapeHtml(r.afternoon?.cons || '')}</td>
+          ` : ''}
+          ${showN ? `
+            <td data-editable-op="1" data-zone="${escapeHtml(r.zone || '')}" data-shift="NOCHE" data-current-person="${escapeHtml(r.night?.person || '-')}" title="Clic para cambiar operador" class="py-1.5 px-2.5 border border-slate-300 whitespace-nowrap min-w-[130px] cursor-pointer hover:bg-amber-50">${escapeHtml(r.night?.person || '-')}</td>
+            <td class="py-1.5 px-1.5 border border-slate-300 text-center tabular-nums w-14 min-w-[52px]" ${consNAttr}>${escapeHtml(r.night?.cons || '')}</td>
+          ` : ''}
               </tr>
             `;
           }).join('')}
@@ -2239,6 +2326,197 @@ function getExcelRowPalette(zoneName) {
      renderNightToMorningHandoff(activeDayLabel);
      switchHandoffTab(getActiveHandoffTab());
     }
+
+    function toggleTvScheduleMode(enabled) {
+      const container = document.getElementById('daily-schedule-container');
+    if (!container) return;
+
+    const targets = [
+    container,
+    container.parentElement,
+    container.parentElement?.parentElement,
+    container.closest('[class*="max-h-"], .overflow-y-auto')
+  ].filter(Boolean);
+
+  const uniqueTargets = Array.from(new Set(targets));
+
+  uniqueTargets.forEach((el) => {
+    el.classList.toggle('tv-compact-table', enabled);
+    if (enabled) {
+      el.dataset.prevMaxH = el.style.maxHeight || '';
+      el.dataset.prevOverflowY = el.style.overflowY || '';
+      el.style.maxHeight = 'none';
+      el.style.overflowY = 'visible';
+    } else {
+      el.style.maxHeight = el.dataset.prevMaxH || '';
+      el.style.overflowY = el.dataset.prevOverflowY || '';
+    }
+  });
+}
+
+    const CC_OVERRIDES_KEY = 'cc_schedule_overrides_v1';
+    let __opPickerCtx = null;
+
+function getScheduleOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(CC_OVERRIDES_KEY) || '{}') || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveScheduleOverrides(data) {
+  try {
+    localStorage.setItem(CC_OVERRIDES_KEY, JSON.stringify(data || {}));
+  } catch (e) {
+    console.warn('No se pudo guardar overrides en localStorage:', e);
+  }
+}
+
+function getSelectedScheduleDateKey() {
+  const input = document.querySelector('input[type="date"]');
+  if (input && input.value) return input.value;
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function applyDayOverrides(rows, dateKey) {
+  if (!Array.isArray(rows)) return rows;
+  const key = dateKey || getSelectedScheduleDateKey();
+  const dayMap = getScheduleOverrides()[key];
+  if (!dayMap) return rows;
+
+  const shiftProp = { 'MAÑANA': 'morning', 'TARDE': 'afternoon', 'NOCHE': 'night' };
+  return rows.map((r) => {
+    const clone = {
+      ...r,
+      morning: r.morning ? { ...r.morning } : undefined,
+      afternoon: r.afternoon ? { ...r.afternoon } : undefined,
+      night: r.night ? { ...r.night } : undefined
+    };
+    Object.keys(shiftProp).forEach((shift) => {
+      const ovKey = `${r.zone || ''}__${shift}`;
+      if (Object.prototype.hasOwnProperty.call(dayMap, ovKey)) {
+        const prop = shiftProp[shift];
+        if (!clone[prop]) clone[prop] = { person: '', cons: '' };
+        clone[prop].person = dayMap[ovKey];
+      }
+    });
+    return clone;
+  });
+}
+
+function collectAllOperators(rows) {
+  const set = new Set();
+  (rows || []).forEach((r) => {
+    [r.morning?.person, r.afternoon?.person, r.night?.person].forEach((p) => {
+      const clean = String(p || '').trim();
+      if (clean && clean !== '-') set.add(clean);
+    });
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+function openOpPicker(td) {
+  const pop = document.getElementById('op-picker-popover');
+  const input = document.getElementById('op-picker-input');
+  const datalist = document.getElementById('op-picker-datalist');
+  const meta = document.getElementById('op-picker-meta');
+  const applyAll = document.getElementById('op-picker-apply-all');
+  if (!pop || !input || !datalist) return;
+
+  const zone = td.dataset.zone || '';
+  const shift = td.dataset.shift || '';
+  const current = td.dataset.currentPerson || '';
+  const dateKey = getSelectedScheduleDateKey();
+
+  __opPickerCtx = { zone, shift, current, dateKey };
+
+  if (meta) meta.textContent = `${zone} · ${shift} · ${dateKey}`;
+  input.value = current === '-' ? '' : current;
+  if (applyAll) applyAll.checked = false;
+
+  const ops = collectAllOperators(window.__lastDailyRows || []);
+  datalist.innerHTML = ops.map((name) => `<option value="${escapeHtml(name)}"></option>`).join('');
+
+  pop.classList.remove('hidden');
+
+  const rect = td.getBoundingClientRect();
+  const popW = pop.offsetWidth || 288;
+  const popH = pop.offsetHeight || 190;
+  let left = rect.left;
+  let top = rect.bottom + 6;
+  if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
+  if (top + popH > window.innerHeight - 12) top = rect.top - popH - 6;
+  pop.style.left = `${Math.max(8, left)}px`;
+  pop.style.top = `${Math.max(8, top)}px`;
+
+  setTimeout(() => input.focus(), 20);
+}
+
+function closeOpPicker() {
+  const pop = document.getElementById('op-picker-popover');
+  if (pop) pop.classList.add('hidden');
+  __opPickerCtx = null;
+}
+
+function saveOpOverrideFromPicker() {
+  if (!__opPickerCtx) return;
+  const input = document.getElementById('op-picker-input');
+  const applyAll = document.getElementById('op-picker-apply-all');
+  const newPerson = String(input?.value || '').trim();
+  if (!newPerson) return;
+
+  const { zone, shift, current, dateKey } = __opPickerCtx;
+  const all = getScheduleOverrides();
+  if (!all[dateKey]) all[dateKey] = {};
+
+  if (applyAll && applyAll.checked && current && current !== '-') {
+    const shiftProp = { 'MAÑANA': 'morning', 'TARDE': 'afternoon', 'NOCHE': 'night' }[shift];
+    (window.__lastDailyRows || []).forEach((r) => {
+      if (shiftProp && String(r[shiftProp]?.person || '').trim() === current) {
+        all[dateKey][`${r.zone || ''}__${shift}`] = newPerson;
+      }
+    });
+  } else {
+    all[dateKey][`${zone}__${shift}`] = newPerson;
+  }
+
+  saveScheduleOverrides(all);
+  closeOpPicker();
+  if (typeof renderDailyScheduleFromExcel === 'function') renderDailyScheduleFromExcel();
+}
+
+function restoreOpOverride() {
+  if (!__opPickerCtx) return;
+  const { zone, shift, dateKey } = __opPickerCtx;
+  const all = getScheduleOverrides();
+  if (all[dateKey]) {
+    delete all[dateKey][`${zone}__${shift}`];
+    if (Object.keys(all[dateKey]).length === 0) delete all[dateKey];
+    saveScheduleOverrides(all);
+  }
+  closeOpPicker();
+  if (typeof renderDailyScheduleFromExcel === 'function') renderDailyScheduleFromExcel();
+}
+
+document.addEventListener('click', (e) => {
+  const pop = document.getElementById('op-picker-popover');
+  if (!pop) return;
+  const td = e.target.closest('td[data-editable-op="1"]');
+  if (td) {
+    e.stopPropagation();
+    openOpPicker(td);
+    return;
+  }
+  if (!pop.classList.contains('hidden') && !pop.contains(e.target)) {
+    closeOpPicker();
+  }
+});
+    
    
     function matchTarget1330Zone(zoneText) {
       const z = String(zoneText || '')
@@ -5069,5 +5347,63 @@ document.body.appendChild(btn);
 })();
 
   </script>
+  <!-- POPOVER FLOTANTE: RELEVO / CAMBIO DE OPERADOR -->
+ <div
+  id="op-picker-popover"
+  class="fixed z-50 hidden rounded-xl border border-slate-300 bg-white p-3 shadow-2xl"
+  style="width:min(440px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;overflow:visible;"
+  >
+  <div class="flex items-start justify-between gap-2 mb-2">
+    <div>
+      <p id="op-picker-title" class="text-xs font-extrabold text-slate-900">Cambiar operador</p>
+      <p id="op-picker-meta" class="text-[11px] text-slate-500"></p>
+    </div>
+    <button
+      type="button"
+      onclick="closeOpPicker()"
+      class="rounded-md px-1.5 py-0.5 text-xs font-bold text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+      title="Cerrar"
+    >✕</button>
+  </div>
+
+  <input
+    type="text"
+    id="op-picker-input"
+    list="op-picker-datalist"
+    placeholder="Escribe o elige el reemplazo..."
+    autocomplete="off"
+    class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+  />
+  <datalist id="op-picker-datalist"></datalist>
+
+  <label class="mt-2 flex items-center gap-2 text-[11px] font-medium text-slate-600 cursor-pointer select-none">
+    <input type="checkbox" id="op-picker-apply-all" class="rounded border-slate-300 text-indigo-950 focus:ring-indigo-950" />
+    <span>Reemplazar en todas sus zonas de este turno hoy</span>
+  </label>
+
+   <div class="mt-3" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <button
+      type="button"
+      onclick="restoreOpOverride()"
+      class="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
+      style="flex-shrink:0;white-space:nowrap;"
+    >Restaurar</button>
+
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button
+        type="button"
+        onclick="closeOpPicker()"
+        class="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-500 hover:bg-slate-100"
+        style="flex-shrink:0;white-space:nowrap;"
+      >Cancelar</button>
+      <button
+        type="button"
+        onclick="saveOpOverrideFromPicker()"
+        class="rounded-lg bg-indigo-950 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-900"
+        style="flex-shrink:0;white-space:nowrap;background-color:#1e1b4b;color:#ffffff;"
+      >Guardar</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
