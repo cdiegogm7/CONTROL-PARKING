@@ -1369,6 +1369,14 @@ body.hide-shift-handoff [data-shift-handoff="true"] {
     >
       Abrir vista TV
     </button>
+    <button
+      type="button"
+      id="btn-restore-day"
+      onclick="restoreDayFromExcel()"
+      title="Quita los cambios de operador del día que estás consultando"
+      class="px-2.5 py-1 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100"
+      hidden
+    ></button>
   </div>
   </div>
   </div>
@@ -2107,6 +2115,7 @@ body.hide-shift-handoff [data-shift-handoff="true"] {
       pinSession = null;
       clearTimeout(pinLockTimer);
       document.getElementById('pin-status').hidden = true;
+      renderRestoreDayButton();
     }
 
     async function signInWithPin(pin) {
@@ -2134,6 +2143,7 @@ body.hide-shift-handoff [data-shift-handoff="true"] {
       pinLockTimer = setTimeout(lockPin, PIN_UNLOCK_MS);
       document.getElementById('pin-status-text').textContent = `Edición habilitada hasta las ${formatBogotaTime(until)}`;
       document.getElementById('pin-status').hidden = false;
+      renderRestoreDayButton();
     }
 
     // Devuelve true si ya se puede editar; si no, pide el PIN. false = la persona canceló.
@@ -2671,6 +2681,7 @@ function getExcelRowPalette(zoneName) {
       if (!activeDayLabel) {
         activeDayLabel = findScheduleDayLabel(dayLabels, dateInput?.value || getTodayDateKey());
       }
+      renderRestoreDayButton();
 
       if (badge) {
         badge.className = `px-3 py-1 rounded-full text-xs font-extrabold w-fit ${activeDayLabel ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`;
@@ -3801,6 +3812,36 @@ async function submitSharedOverride(ctx, cells, doneMessage) {
   }
   if (__opPickerCtx === ctx) closeOpPicker();
   showToast(doneMessage, 'success');
+}
+
+// El botón solo aparece con la edición habilitada por PIN y si el día consultado tiene cambios
+function renderRestoreDayButton() {
+  const btn = document.getElementById('btn-restore-day');
+  const count = isPinUnlocked() ? Object.keys(sharedOverrides[getSelectedScheduleDateKey()] || {}).length : 0;
+  btn.hidden = !count;
+  btn.textContent = `Restaurar cambios (${count})`;
+}
+
+// Quita todos los cambios de operador del día consultado; los demás días no se tocan
+async function restoreDayFromExcel() {
+  const dateKey = getSelectedScheduleDateKey();
+  closeOpPicker();
+  if (!await requirePin('Se necesita para quitar los cambios de operador.')) return;
+  await syncOverridesFromFirebase();
+  const cells = Object.values(sharedOverrides[dateKey] || {});
+  if (!cells.length) {
+    showToast('Ese día ya no tiene cambios de operador.', 'info');
+    return;
+  }
+  const byShift = Object.keys(OP_SHIFT_PROPS)
+    .map(sh => ({ title: sh, text: listZones(cells.filter(o => o.shift === sh).map(o => o.zone)) }))
+    .filter(p => p.text);
+  const day = findScheduleDayLabel(state.weeklySchedule?.dayLabels, dateKey) || dateKey;
+  const confirmed = await askChoice(`¿Restaurar los cambios de operador del ${day}? Estas zonas vuelven a como están en el Excel:`, byShift, [
+    { label: 'Restaurar cambios', value: true }
+  ]);
+  if (!confirmed) return;
+  await submitSharedOverride({ dateKey }, cells.map(({ zone, shift }) => ({ zone, shift, person: null })), 'Se borran cambios del día y la programación de zonas regresa a su estado original.');
 }
 
 async function restoreOpOverride() {
